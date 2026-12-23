@@ -19,6 +19,10 @@ contained Endpoint's referencing field, Patient.active and deceased[x].
 Export carries category and component code text across reordered slices
 with unique coding matches. US export still checks IPS entry requirements.
 
+A host-supplied extension in the top-level array satisfies its required
+URL slice without lowering appending a second, empty extension. The host
+episode lane checks a required coded extension on all thirteen types.
+
 ## 0.29.0
 
 **A reference that resolves to nothing is the empty collection, a host

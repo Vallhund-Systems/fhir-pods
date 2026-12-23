@@ -541,6 +541,23 @@ pub fn lower_with(
         }
     }
 
+    // A required URL slice can already be present in the host's whole
+    // extension array. Bind its labelled path before placing fixed leaves
+    // so we do not append a second, value-less extension. Keep duplicates
+    // in the array for the profile's cardinality check.
+    for (path, url) in l.fixed {
+        let Some(slice) = path.strip_suffix(".url") else { continue };
+        let Some((field @ ("extension" | "modifierExtension"), label)) = slice.split_once(':') else { continue };
+        if label.contains('.') || instances.iter().any(|(key, _)| key == slice) {
+            continue;
+        }
+        if let Some(Node::Array(items)) = root.member(field) {
+            if let Some(i) = items.iter().position(|item| item.member("url").and_then(Node::as_str) == Some(*url)) {
+                instances.push((slice.into(), i));
+            }
+        }
+    }
+
     // 2. the profile's fixed leaves, where their slice is live; a host value
     //    that disagrees with a fixed value is an error, not overwritten
     for (path, value) in l.fixed {

@@ -413,6 +413,9 @@ JAVA_HOME=<jdk17> python3 conformance/instrument.py --chain   # instrument-path 
 
 ### Host profiles
 
+See [the procedure episode guide](docs/episode.md) for concrete inputs,
+reference links, a required host extension and the terminology table build.
+
 A host's own profiles — a score `Observation`, a programme's
 `QuestionnaireResponse` constraints — are compiled into the pod at build
 time, the same way the shipped registry is, and selected by declaration

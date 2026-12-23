@@ -18,6 +18,14 @@ missing a performer must fail IPS co-validation before a synthetic
 performer is supplied. All 352 emitted resources must validate locally and
 in the release oracle. Derived files stay under `target/us-core`.
 
+## Host episode definitions
+
+Run `JAVA_HOME=/opt/homebrew/opt/openjdk@17 CARGO_BUILD_JOBS=2 python3 conformance/episode_host.py`
+with the same cache. A private feature build and the release oracle load
+the same synthetic definitions. Each of the thirteen profiles must accept
+the coded extension, reject a nonmember, and reject the missing value.
+See [the input guide](../docs/episode.md).
+
 ## Published base examples
 
 `base.py` is a regression gate over the JSON examples in
