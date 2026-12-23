@@ -256,7 +256,10 @@ fn gate(
         all_valid &= valid;
         let mut errors = Vec::new();
         for i in &v.report.issues {
-            if matches!(i.severity, fhir_pods_core::validate::Severity::Error | fhir_pods_core::validate::Severity::Fatal) {
+            if matches!(
+                i.severity,
+                fhir_pods_core::validate::Severity::Error | fhir_pods_core::validate::Severity::Fatal
+            ) {
                 *counts.entry(i.id).or_insert(0) += 1;
                 errors.push(Node::Object(vec![
                     ("id".into(), Node::Str(i.id.into())),
