@@ -104,3 +104,89 @@ fn episode_datatypes_evaluate_or_name_an_unavailable_conversion() {
         );
     }
 }
+
+#[test]
+fn episode_specific_invariants_fire_on_declared_base_profiles() {
+    let v = Validator::new();
+    // Keep the exact R4 Consent expressions, including their literal system.
+    let cases = [
+        ("PlanDefinition", "pdf-0", r#"{"status":"active","name":"lowercase"}"#),
+        ("ActivityDefinition", "adf-0", r#"{"status":"active","name":"lowercase"}"#),
+        (
+            "Task",
+            "inv-1",
+            r#"{"status":"requested","intent":"order","authoredOn":"2025-01-02","lastModified":"2025-01-01"}"#,
+        ),
+        (
+            "CarePlan",
+            "cpl-3",
+            r#"{"status":"active","intent":"plan","subject":"Patient/p","activity":[{"reference":{"reference":"ServiceRequest/s"},"detail":{"status":"not-started"}}]}"#,
+        ),
+        (
+            "CareTeam",
+            "ctm-1",
+            r##"{"contained":[{"resourceType":"Patient","id":"p"}],"participant":[{"member":{"reference":"#p"},"onBehalfOf":{"reference":"Organization/o"}}]}"##,
+        ),
+        ("Appointment", "app-1", r#"{"status":"proposed","participant":[{"status":"accepted"}]}"#),
+        (
+            "Appointment",
+            "app-2",
+            r#"{"status":"proposed","start":"2026-01-01T00:00:00Z","participant":[{"status":"accepted","actor":{"reference":"Patient/p"}}]}"#,
+        ),
+        (
+            "Appointment",
+            "app-3",
+            r#"{"status":"booked","participant":[{"status":"accepted","actor":{"reference":"Patient/p"}}]}"#,
+        ),
+        (
+            "Appointment",
+            "app-4",
+            r#"{"status":"proposed","cancelationReason":"Reason","participant":[{"status":"accepted","actor":{"reference":"Patient/p"}}]}"#,
+        ),
+        ("Consent", "ppc-1", r#"{"status":"active","scope":"Scope","category":["Category"]}"#),
+        (
+            "Goal",
+            "gol-1",
+            r#"{"lifecycleStatus":"active","description":"Goal","subject":"Patient/p","target":[{"detailString":"Detail"}]}"#,
+        ),
+        (
+            "ServiceRequest",
+            "prr-1",
+            r#"{"status":"active","intent":"order","subject":"Patient/p","orderDetail":["Detail"]}"#,
+        ),
+    ];
+    let assert_fires = |ty: &str, key: &str, inputs: &str| {
+        let r = v.lower(&format!("{BASE}{ty}"), inputs.as_bytes()).unwrap().validation;
+        assert!(
+            !r.report.issues.iter().any(|i| i.id == "not-supported.fhirpath" || i.id == "lower.input"),
+            "{key}: {}",
+            wire::report(&r)
+        );
+        assert!(r.report.issues.iter().any(|i| i.id == format!("inv.{key}")), "{key}: {}", wire::report(&r));
+    };
+    for (ty, key, inputs) in cases {
+        assert_fires(ty, key, inputs);
+    }
+    for (key, code) in [("ppc-2", "patient-privacy"), ("ppc-3", "research"), ("ppc-4", "adr"), ("ppc-5", "treatment")] {
+        let inputs = format!(
+            r#"{{"status":"active","scope":{{"coding":[{{"system":"something","code":"{code}"}}]}},"category":["Category"],"policyRule":"Rule"}}"#
+        );
+        assert_fires("Consent", key, &inputs);
+    }
+}
+
+#[test]
+fn workflow_extension_contexts_for_episode_resources() {
+    let v = Validator::new();
+    let link = r#"[{"url":"http://hl7.org/fhir/StructureDefinition/workflow-episodeOfCare","valueReference":{"reference":"EpisodeOfCare/episode"}}]"#;
+    for (ty, mut inputs) in episode() {
+        inputs.member_or_insert("extension", Node::from_value(&json::parse(link.as_bytes()).unwrap()));
+        let r = v.lower(&format!("{BASE}{ty}"), inputs.to_json().as_bytes()).unwrap().validation;
+        let allowed = matches!(
+            ty.as_str(),
+            "Appointment" | "CarePlan" | "Communication" | "Consent" | "Flag" | "Goal" | "ServiceRequest"
+        );
+        assert_eq!(r.is_valid(), allowed, "{ty}: {}", wire::report(&r));
+        assert_eq!(r.report.issues.iter().any(|i| i.id == "extension.context"), !allowed);
+    }
+}

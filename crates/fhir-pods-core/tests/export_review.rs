@@ -243,7 +243,15 @@ fn us_patient_named_slices_and_unrelated_extensions_are_each_carried_once() {
     assert!(slots.member("extension:sex").is_none());
     assert!(slots.member("extension:birthsex").is_none());
     let again = v.lower(url, lift.inputs.as_bytes()).unwrap();
-    assert_eq!(result.resource, again.resource);
+    assert!(again.validation.is_valid(), "{:?}", again.validation);
+    // Lift can move a pass-through field ahead of named slots. Compare all
+    // members, preserving the exact order and multiplicity of the extensions.
+    let fields = |json: &str| {
+        let Node::Object(mut fields) = parse(json) else { panic!() };
+        fields.sort_by(|a, b| a.0.cmp(&b.0));
+        fields
+    };
+    assert_eq!(fields(&result.resource), fields(&again.resource));
     let exported = v.export("us", &inputs(&[parse(&result.resource)])).unwrap();
     assert_eq!(parse(&exported.resources[0].resource).member("extension"), parse(&result.resource).member("extension"));
     let wrong = input.replace(

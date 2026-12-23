@@ -91,3 +91,8 @@ thirteen profiles and one extension from the cached R4 snapshots, compiles
 a synthetic code list and checks valid, unknown-code and missing-extension
 cases. It builds in a private source copy so the test leaves an existing
 host registry intact.
+
+Run `python3 conformance/episode_host.py --wasm` with the validator cache,
+Rust WASM target and Node available. It repeats the CLI verdicts through
+the WASM pod with the same table, lifts and lowers the positive cases,
+and checks the emitted files with the HL7 validator.

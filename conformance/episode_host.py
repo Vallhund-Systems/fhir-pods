@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Build an isolated host registry and exercise a required coded extension."""
+import argparse
 import copy
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -75,9 +77,12 @@ def build(work, folder):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--wasm", action="store_true", help="also build and check the host WASM artifact")
+    args = parser.parse_args()
     resources = json.loads((ROOT / "conformance/lowering/episode.json").read_text())
     OUT.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=OUT) as tmp:
+    with tempfile.TemporaryDirectory(prefix="episode-host-") as tmp:
         work = Path(tmp)
         folder = work / "package"
         folder.mkdir()
@@ -111,6 +116,32 @@ def main():
                 path.write_text(json.dumps(out["resource"]))
                 files[str(path)] = "valid" if expected else "invalid"
         print(f"{len(files)} host CLI verdicts passed", flush=True)
+        if args.wasm:
+            subprocess.run(["scripts/build-wasm.sh"], cwd=work, check=True,
+                           env=dict(os.environ, FEATURES="host-profiles"))
+            subprocess.run(["node", "--input-type=module", "-", work / "pods/wasm/dist/fhir_pods.wasm",
+                            table, *files], cwd=ROOT, check=True, text=True, input="""
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { instantiate } from "./pods/wasm/src/index.js";
+const [wasm, table, ...files] = process.argv.slice(2);
+const pod = await instantiate(readFileSync(wasm));
+assert.equal(pod.loadTerminology(readFileSync(table, "utf8")), true);
+for (const file of files) {
+  const json = readFileSync(file, "utf8");
+  const result = pod.validate(json);
+  assert.equal(result.valid, file.endsWith("-review.json"), file + JSON.stringify(result.issues));
+  if (result.valid) {
+    const resource = JSON.parse(json);
+    const url = resource.meta.profile[0];
+    const lowered = pod.lower(url, pod.lift(url, json).inputs);
+    assert.equal(lowered.validation.valid, true);
+    assert.deepEqual(lowered.resource.extension, resource.extension);
+  }
+  assert.ok(!result.issues.some(i => ["profile.unknown", "binding.unknown"].includes(i.id)));
+}
+console.log(files.length, "host WASM verdicts passed");
+""")
         run.IGS = run.IGS + [str(folder)]
         run.CORPUS = str(OUT)
         oracle = run.oracle_batch(list(files))
