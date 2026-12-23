@@ -784,32 +784,7 @@ pub fn export_with(
                     .map_err(|_| ExportError::NotAResource(index))?;
                 // what no slot took, carried back where the profile's shape
                 // allows it — the record's, verified with the rest
-                let (mut carried, mut extras) = carry_back(&node, &mut out, &lifted.extras);
-                // A fixed Coding may have no display in offline terminology.
-                // Also, a whole slot for one slice can mask a sibling's text
-                // from lift's path-based extras. Check the rebuilt arrays.
-                if region.name == "us" {
-                    let paths: &[&str] = match rt.as_str() {
-                        "Observation" => &[
-                            "code.coding.display",
-                            "component.code.coding.display",
-                            "component.code.text",
-                            "category.text",
-                        ],
-                        "Coverage" => &["class.type.text"],
-                        _ => &[],
-                    };
-                    for &path in paths {
-                        if carried.iter().chain(&extras).any(|p| p == path) {
-                            continue;
-                        }
-                        match carry_label(&node, &mut out, path) {
-                            Ok(true) => carried.push(path.into()),
-                            Err(()) => extras.push(path.into()),
-                            Ok(false) => {}
-                        }
-                    }
-                }
+                let (carried, extras) = carry_back(&node, &mut out, &lifted.extras);
                 if let Some(second) = also {
                     let profiles = out
                         .member_or_insert("meta", Node::Object(Vec::new()))
@@ -915,117 +890,6 @@ pub fn export_with(
     Ok(Exported { region, resources, document, audit })
 }
 
-/// Rebuilt arrays may reorder slices. Copy a label only when its coding
-/// is unique on both sides. Return whether anything changed, or an error
-/// when a supplied label cannot be placed without guessing.
-fn carry_label(given: &Node, out: &mut Node, path: &str) -> Result<bool, ()> {
-    let (array, child, label) = match path {
-        "category.text" => ("category", None, "text"),
-        "class.type.text" => ("class", Some("type"), "text"),
-        "component.code.text" => ("component", Some("code"), "text"),
-        "component.code.coding.display" => ("component", Some("code"), "display"),
-        "code.coding.display" => ("coding", None, "display"),
-        _ => return Err(()),
-    };
-    let (given, out) = if array == "coding" {
-        let Some(src) = given.member("code") else { return Ok(false) };
-        let Some(dst) = out.member_mut("code") else { return Err(()) };
-        (src, dst)
-    } else {
-        (given, out)
-    };
-    let Some(Node::Array(source)) = given.member(array) else { return Ok(false) };
-    let Some(Node::Array(target)) = out.member_mut(array) else { return Err(()) };
-    if source == target {
-        return Ok(false);
-    }
-    type CodingKey<'a> = (&'a str, &'a str, Option<&'a str>);
-    fn index<'a>(
-        items: &'a [Node],
-        array: &str,
-        child: Option<&str>,
-    ) -> Option<alloc::collections::BTreeMap<CodingKey<'a>, usize>> {
-        let mut map = alloc::collections::BTreeMap::new();
-        for (i, item) in items.iter().enumerate() {
-            let concept = match child {
-                Some(name) => item.member(name)?,
-                None => item,
-            };
-            let coding = if array == "coding" {
-                concept
-            } else {
-                let Node::Array(codings) = concept.member("coding")? else { return None };
-                let [coding] = codings.as_slice() else { return None };
-                coding
-            };
-            let key = (
-                coding.member("system")?.as_str()?,
-                coding.member("code")?.as_str()?,
-                coding.member("version").and_then(Node::as_str),
-            );
-            if map.insert(key, i).is_some() {
-                return None;
-            }
-        }
-        Some(map)
-    }
-    let carrier = format!("_{label}");
-    let names = [label, carrier.as_str()];
-    let component_display = child.is_some() && label == "display";
-    let has_label = |node: &Node| names.iter().any(|n| node.member(n).is_some());
-    if !source.iter().any(|item| {
-        let Some(concept) = child.map_or(Some(item), |name| item.member(name)) else { return false };
-        if component_display {
-            matches!(concept.member("coding"), Some(Node::Array(cs)) if cs.iter().any(has_label))
-        } else {
-            has_label(concept)
-        }
-    }) {
-        return Ok(false);
-    }
-    let from = index(source, array, child).ok_or(())?;
-    let to = index(target, array, child).ok_or(())?;
-    let mut transfers = Vec::new();
-    for (key, i) in from {
-        let mut src = child.map_or(Some(&source[i]), |name| source[i].member(name)).ok_or(())?;
-        if component_display {
-            let Some(Node::Array(cs)) = src.member("coding") else { return Err(()) };
-            src = &cs[0];
-        }
-        if !has_label(src) {
-            continue;
-        }
-        let j = *to.get(&key).ok_or(())?;
-        let mut dst = child.map_or(Some(&target[j]), |name| target[j].member(name)).ok_or(())?;
-        if component_display {
-            let Some(Node::Array(cs)) = dst.member("coding") else { return Err(()) };
-            dst = &cs[0];
-        }
-        for name in names {
-            if let Some(value) = src.member(name) {
-                match dst.member(name) {
-                    Some(existing) if existing != value => return Err(()),
-                    Some(_) => {}
-                    None => transfers.push((j, name, value)),
-                }
-            }
-        }
-    }
-    let changed = !transfers.is_empty();
-    for (j, name, value) in transfers {
-        let mut dst = &mut target[j];
-        if let Some(field) = child {
-            dst = dst.member_mut(field).ok_or(())?;
-        }
-        if component_display {
-            let Some(Node::Array(cs)) = dst.member_mut("coding") else { return Err(()) };
-            dst = &mut cs[0];
-        }
-        dst.member_or_insert(name, value.clone());
-    }
-    Ok(changed)
-}
-
 /// Carry the given resource's `extras` into the lowered one where its
 /// shape allows: a top-level member the lowered resource lacks; an item of
 /// a repeating element no slice claimed (`component[2]`), appended; a leaf
@@ -1036,10 +900,6 @@ fn carry_back(given: &Node, out: &mut Node, extras: &[String]) -> (Vec<String>, 
     let mut carried = Vec::new();
     let mut left = Vec::new();
     for path in extras {
-        if matches!(path.as_str(), "category.text" | "component.code.text") && carry_label(given, out, path).is_ok() {
-            carried.push(path.clone());
-            continue;
-        }
         // `component[2]`: an unclaimed item of a repeating element
         if let Some((element, idx)) = path.rsplit_once('[').and_then(|(e, i)| i.strip_suffix(']').map(|i| (e, i))) {
             let Ok(i) = idx.parse::<usize>() else {
@@ -1274,33 +1134,4 @@ impl Validator {
         let parsed = crate::json::parse(inputs).map_err(|_| ExportError::InputsNotAnObject)?;
         export_with(region, &parsed, self, tx)
     }
-}
-
-#[test]
-fn concept_text_follows_the_code_and_ambiguous_matches_are_left_out() {
-    let parse = |s: &str| Node::from_value(&crate::json::parse(s.as_bytes()).unwrap());
-    let given = parse(
-        r#"{"component":[
-        {"code":{"coding":[{"system":"urn:test","code":"a"}],"text":"First"}},
-        {"code":{"coding":[{"system":"urn:test","code":"b"}],"text":"Second"}}]}"#,
-    );
-    let mut out = parse(
-        r#"{"component":[
-        {"code":{"coding":[{"system":"urn:test","code":"b"}]}},
-        {"code":{"coding":[{"system":"urn:test","code":"a"}]}}]}"#,
-    );
-    let path = [String::from("component.code.text")];
-    assert_eq!(carry_back(&given, &mut out, &path), (path.to_vec(), Vec::new()));
-    let Node::Array(items) = out.member("component").unwrap() else { panic!() };
-    for (item, text) in items.iter().zip(["Second", "First"]) {
-        assert_eq!(item.member("code").unwrap().member("text").unwrap().as_str(), Some(text));
-    }
-    let mut duplicate = parse(
-        r#"{"component":[
-        {"code":{"coding":[{"system":"urn:test","code":"a"}]}},
-        {"code":{"coding":[{"system":"urn:test","code":"a"}]}}]}"#,
-    );
-    let original = duplicate.clone();
-    assert_eq!(carry_back(&given, &mut duplicate, &path), (Vec::new(), path.to_vec()));
-    assert_eq!(duplicate, original);
 }

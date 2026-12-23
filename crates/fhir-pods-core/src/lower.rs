@@ -74,6 +74,21 @@ fn find_slot<'p>(profile: &'p CompiledProfile, key: &'p str) -> Option<Target<'p
     // extension carrier of a scalar slot, or of a choice slot's concrete key,
     // placed verbatim
     let (prefix, leaf) = key.rsplit_once('.').map(|(p, l)| (Some(p), l)).unwrap_or((None, key));
+    // A profile can fix one Coding in a CodeableConcept without fixing
+    // its siblings, display, primitive carriers or the concept's text.
+    // Only accept these companion inputs beside a compiled fixed code.
+    if let Some(parent) = prefix {
+        if matches!(leaf, "text" | "_text" | "coding") && fixed_codings(profile, parent).next().is_some() {
+            return Some(Target {
+                key,
+                ty: match leaf {
+                    "coding" => "Coding",
+                    "text" => "string",
+                    _ => "Element",
+                },
+            });
+        }
+    }
     if let Some(bare) = leaf.strip_prefix('_') {
         let bare_key = match prefix {
             Some(p) => alloc::format!("{p}.{bare}"),
@@ -108,6 +123,29 @@ fn find_slot<'p>(profile: &'p CompiledProfile, key: &'p str) -> Option<Target<'p
         return leaf_type(profile.resource_type, key).map(|ty| Target { key, ty });
     }
     None
+}
+
+/// Coding paths and their required identities under this exact labelled
+/// concept. A fixed code in another slice cannot claim this slice's data.
+pub(crate) fn fixed_codings<'a>(
+    profile: &CompiledProfile,
+    concept: &'a str,
+) -> impl Iterator<Item = (&'static str, &'static str, &'static str)> + 'a {
+    let fixed = profile.lowering.fixed;
+    fixed.iter().filter_map(move |&(path, code)| {
+        let parent = path.strip_suffix(".code")?;
+        let (base, segment) = parent.rsplit_once('.')?;
+        if base != concept || unlabelled(segment) != "coding" {
+            return None;
+        }
+        let (_, system) = fixed.iter().find(|(p, _)| p.strip_suffix(".system") == Some(parent))?;
+        Some((parent, *system, code))
+    })
+}
+
+pub(crate) fn identifies(item: &Node, system: &str, code: &str) -> bool {
+    item.member("system").and_then(Node::as_str) == Some(system)
+        && item.member("code").and_then(Node::as_str) == Some(code)
 }
 
 /// `value[x]` + `valueDateTime` → `dateTime`; `valueQuantity` → `Quantity`.
@@ -579,6 +617,20 @@ pub fn lower_with(
         if let Some(Node::Array(items)) = root.member(field) {
             if let Some(i) = items.iter().position(|item| item.member("url").and_then(Node::as_str) == Some(*url)) {
                 instances.push((slice.into(), i));
+            }
+        }
+    }
+
+    // A supplied Coding may be in any position. Bind its fixed leaves
+    // to that same instance, leaving other codings and host labels intact.
+    for (key, _) in members {
+        let Some(concept) = key.strip_suffix(".coding") else { continue };
+        for (coding, system, code) in fixed_codings(profile, concept) {
+            let holder = place(&mut root, concept, profile.resource_type, &mut instances);
+            let Some(Node::Array(items)) = holder.member("coding") else { continue };
+            if let Some(i) = items.iter().position(|item| identifies(item, system, code)) {
+                let key = if coding.ends_with(".coding") { alloc::format!("{coding}:") } else { coding.into() };
+                instances.push((key, i));
             }
         }
     }

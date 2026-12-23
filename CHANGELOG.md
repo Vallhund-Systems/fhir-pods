@@ -16,8 +16,11 @@ does not convert units.
 
 US Core record slots now retain optional top-level data including a
 contained Endpoint's referencing field, Patient.active and deceased[x].
-Export carries category and component code text across reordered slices
-with unique coding matches.
+Lift and lower preserve supplied text, displays, primitive extensions
+and local codings beside profile-fixed codings across regions. A whole
+unclaimed sibling no longer hides uncovered parts of other slices.
+The initial cross-region review counted 55 outputs with duplicate
+extensions removed and 163 with category or component code text retained.
 
 **Breaking change to export in every region.** `"document":false` selects
 regional profiles alone. To keep the previous second-profile checks and
@@ -35,10 +38,8 @@ the six from other extensions and keeps repeated tribal affiliations and
 gender identities. Lower supplies each slice URL and accepts existing
 whole extension arrays.
 
-US export retains supplied Observation coding displays and Coverage
-class text on uniquely matched codings, including when the terminology
-provider has no display. The US lane compares exported content against
-all 176 inputs.
+The US lane compares exported content against all 176 inputs, including
+Observation coding displays and Coverage class text.
 
 ## 0.29.0
 

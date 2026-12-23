@@ -326,12 +326,7 @@ pub fn lift_with(
         gate
     };
     for (path, _) in profile.lowering.fixed {
-        let plain = unlabelled(path);
-        // a fixed coding's display is the seam's (filled at lowering), not the record's
-        if let Some(coding) = plain.strip_suffix(".code") {
-            covered.push(alloc::format!("{coding}.display"));
-        }
-        covered.push(plain);
+        covered.push(unlabelled(path));
     }
     for slot in profile.lowering.slots {
         if extensions.iter().any(|(s, _)| s.path == slot.path) {
@@ -416,6 +411,79 @@ pub fn lift_with(
         }
     }
 
+    // A fixed code covers only its identity. Reuse the labelled parent
+    // selected by the profile, never an array position from a flattened
+    // path. Keep user data on the actual slice even when another slice
+    // has a whole-element slot, or an unclaimed sibling is named whole.
+    let mut concepts = Vec::new();
+    let mut nested_codings = Vec::new();
+    for &(path, _) in profile.lowering.fixed {
+        let Some((concept, segment)) = path.strip_suffix(".code").and_then(|p| p.rsplit_once('.')) else { continue };
+        if segment.split(':').next() != Some("coding") || concepts.contains(&concept) {
+            continue;
+        }
+        concepts.push(concept);
+        let fixed: Vec<_> = crate::lower::fixed_codings(profile, concept).collect();
+        if fixed.is_empty()
+            || inputs.iter().any(|(key, _)| {
+                key == concept || concept.strip_prefix(key.as_str()).is_some_and(|r| r.starts_with('.'))
+            })
+        {
+            continue;
+        }
+        let Some(value) = extract(doc, profile, concept, &[], tx) else { continue };
+        // An unlabelled slot can already carry this slice as a whole.
+        if inputs
+            .iter()
+            .any(|(key, v)| *key == unlabelled(concept) && matches!(v,Node::Array(items) if items.contains(&value)))
+        {
+            continue;
+        }
+        let coding_path = alloc::format!("{concept}.coding");
+        // A labelled parent scopes both the text and any extra codings.
+        // Unlabelled top-level extras already have precise paths, e.g.
+        // code.coding[1], that export carries separately.
+        if concept.contains(':') {
+            for name in ["text", "_text"] {
+                let key = alloc::format!("{concept}.{name}");
+                if let Some(v) = value.member(name) {
+                    if !inputs.iter().any(|(k, _)| *k == key) {
+                        covered.push(unlabelled(&key));
+                        inputs.push((key, v.clone()));
+                    }
+                }
+            }
+            nested_codings.push(unlabelled(&coding_path));
+        }
+        let Some(Node::Array(items)) = value.member("coding") else { continue };
+        if inputs.iter().any(|(k, _)| *k == coding_path) {
+            continue;
+        }
+        let mut keep = Vec::new();
+        let mut needs_input = false;
+        for item in items {
+            let identity = fixed.iter().find(|(_, system, code)| crate::lower::identifies(item, system, code));
+            if let Some((_, system, code)) = identity {
+                if let Node::Object(fields) = item {
+                    needs_input |= fields.iter().any(|(k, v)| match k.as_str() {
+                        "code" | "system" => false,
+                        "display" => tx.display(system, code).as_deref() != v.as_str(),
+                        _ => true,
+                    });
+                }
+            } else if concept.contains(':') {
+                needs_input = true;
+            } else {
+                continue;
+            }
+            keep.push(item.clone());
+        }
+        if needs_input {
+            inputs.push((coding_path.clone(), Node::Array(keep)));
+        }
+        covered.push(unlabelled(&coding_path));
+    }
+
     // a fixed leaf behind an optional gate that the record carries, when no
     // slot input opens that gate (`action` of an audit record): lifted as
     // itself, so lowering the inputs opens the gate again
@@ -466,14 +534,11 @@ pub fn lift_with(
 
     // what the record carries that nothing above covers
     let mut extras = Vec::new();
-    if let Value::Object(kvs) = doc.value() {
-        walk_extras(kvs, "", &covered, &mut extras);
-    }
     // an item of a repeating element the profile slices or fixes into that
     // no slice claims and no unlabelled slot takes: the profile's content
     // covers the element's paths, not this instance
     for element in fixed_or_sliced_arrays(profile) {
-        if PASS_THROUGH.contains(&element.as_str()) {
+        if PASS_THROUGH.contains(&element.as_str()) || nested_codings.contains(&element) {
             continue;
         }
         let unlabelled_slot =
@@ -513,8 +578,16 @@ pub fn lift_with(
             > 0;
         let items = doc.instances(&alloc::format!("$this.{element}"));
         let mut claimed = 0usize;
+        let mut selected = Vec::new();
         for (i, inst) in items.iter().enumerate() {
-            if slices.iter().any(|sl| in_slice(sl, inst, tx)) {
+            if let Some(slice) = slices.iter().find(|sl| in_slice(sl, inst, tx)) {
+                // A labelled slot represents one instance. Never merge
+                // duplicate instances into that first slot or lose them.
+                if selected.contains(&slice.name) {
+                    extras.push(alloc::format!("{element}[{i}]"));
+                } else {
+                    selected.push(slice.name);
+                }
                 continue;
             }
             if own_fixed && claimed == 0 {
@@ -532,11 +605,13 @@ pub fn lift_with(
             extras.push(alloc::format!("{element}[{i}]"));
         }
     }
-    // an item named whole (`identifier[0]`) is not also named by its parts
-    // (`identifier.value`): the parts the walk found belong to it
-    let whole: Vec<String> =
-        extras.iter().filter_map(|e| e.rsplit_once('[').map(|(el, _)| alloc::format!("{el}."))).collect();
-    extras.retain(|e| !whole.iter().any(|w| e.starts_with(w.as_str())));
+    // Skip only the actual items named whole. The other instances
+    // can still have their own uncovered leaves.
+    if let Value::Object(kvs) = doc.value() {
+        let mut parts = Vec::new();
+        walk_extras(kvs, "", &covered, &extras, &mut parts);
+        extras.extend(parts);
+    }
     extras.sort();
     extras.dedup();
 
@@ -584,6 +659,7 @@ fn walk_extras(
     kvs: &[(alloc::borrow::Cow<'_, str>, Value<'_>)],
     prefix: &str,
     covered: &[String],
+    whole: &[String],
     out: &mut Vec<String>,
 ) {
     for (key, value) in kvs {
@@ -611,9 +687,12 @@ fn walk_extras(
             Value::Array(xs) => xs.iter().collect(),
             v => alloc::vec![v],
         };
-        for item in items {
+        for (i, item) in items.into_iter().enumerate() {
             if let Value::Object(inner) = item {
-                walk_extras(inner, &path, covered, out);
+                if !whole.is_empty() && whole.contains(&alloc::format!("{path}[{i}]")) {
+                    continue;
+                }
+                walk_extras(inner, &path, covered, whole, out);
             }
         }
     }

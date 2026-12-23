@@ -275,3 +275,122 @@ fn us_patient_named_slices_and_unrelated_extensions_are_each_carried_once() {
     assert_eq!(items.len(), 4);
     assert!(bad.validation.report.issues.iter().any(|i| i.path == "extension:race" && i.message.contains("fixed")));
 }
+
+#[test]
+fn fixed_codings_keep_supplied_labels_carriers_and_unclaimed_siblings() {
+    let v = Validator::new();
+    let mut hr = heart_rate(&v);
+    let carrier = parse(r#"{"extension":[{"url":"https://example.org/translation","valueString":"local label"}]}"#);
+    let Some(Node::Array(codes)) = hr.member_mut("code").unwrap().member_mut("coding") else { panic!() };
+    put(&mut codes[0], "display", Node::Str("My own display".into()));
+    put(&mut codes[0], "_display", carrier.clone());
+    let Some(Node::Array(cats)) = hr.member_mut("category") else { panic!() };
+    put(&mut cats[0], "text", Node::Str("Vitals (host)".into()));
+    let Some(Node::Array(codes)) = cats[0].member_mut("coding") else { panic!() };
+    put(&mut codes[0], "display", Node::Str("Host cat display".into()));
+    cats.push(parse(r#"{"coding":[{"system":"urn:x","code":"a"}],"text":"Second"}"#));
+    for url in [
+        AU_HR,
+        "http://hl7.org/fhir/us/core/StructureDefinition/us-core-heart-rate",
+        "http://hl7.org/fhir/StructureDefinition/heartrate",
+    ] {
+        let mut declared = hr.clone();
+        put(declared.member_mut("meta").unwrap(), "profile", Node::Array(vec![Node::Str(url.into())]));
+        let lift = v.lift("", declared.to_json().as_bytes()).unwrap();
+        assert_eq!(lift.extras, ["category[1]"], "{url}: {}", lift.inputs);
+        let again = v.lower(url, lift.inputs.as_bytes()).unwrap();
+        for label in ["My own display", "local label", "Host cat display", "Vitals (host)"] {
+            assert!(again.resource.contains(label), "{url}: {}", again.resource);
+        }
+    }
+    for region in ["us", "au", "nz", "ips", "ca", "uk"] {
+        for check in [true, false] {
+            let record =
+                format!(r#"{{"resources":[{}],"document":false,"checkDocumentProfiles":{check}}}"#, hr.to_json());
+            let result = v.export(region, record.as_bytes()).unwrap();
+            let output = &result.resources[0];
+            assert!(output.extras.is_empty(), "{region}: {:?}", output.extras);
+            for label in ["My own display", "local label", "Host cat display", "Vitals (host)", "Second"] {
+                assert_eq!(output.resource.matches(label).count(), 1, "{region}: {}", output.resource);
+            }
+            let out = parse(&output.resource);
+            let Some(Node::Array(codings)) = out.member("code").unwrap().member("coding") else { panic!() };
+            let hr_coding = codings.iter().find(|c| c.member("code").and_then(Node::as_str) == Some("8867-4")).unwrap();
+            assert_eq!(hr_coding.member("_display"), Some(&carrier));
+        }
+    }
+}
+
+#[test]
+fn component_text_and_local_codings_stay_with_their_slice_when_reordered() {
+    let v = Validator::new();
+    let mut bp=parse(&v.lower(&format!("{BASE}bp"),br#"{"status":"final","subject":"Patient/u1","effectiveDateTime":"2026-09-20T08:00:00Z","component:SystolicBP.valueQuantity.value":120,"component:DiastolicBP.valueQuantity.value":78}"#).unwrap().resource);
+    let Some(Node::Array(items)) = bp.member_mut("component") else { panic!() };
+    items.reverse();
+    for item in items {
+        let concept = item.member_mut("code").unwrap();
+        let Some(Node::Array(codings)) = concept.member_mut("coding") else { panic!() };
+        let id = codings[0].member("code").unwrap().as_str().unwrap().to_owned();
+        codings.insert(
+            0,
+            parse(&format!(r#"{{"system":"https://example.org/local","code":"L{id}","display":"Local {id}"}}"#)),
+        );
+        put(concept, "text", Node::Str(format!("Host {id}")));
+    }
+    let mut duplicate = bp.clone();
+    let Some(Node::Array(parts)) = duplicate.member_mut("component") else { panic!() };
+    let mut repeated = parts[0].clone();
+    put(repeated.member_mut("code").unwrap(), "text", Node::Str("Ambiguous".into()));
+    parts.push(repeated);
+    let url = "http://hl7.org/fhir/us/core/StructureDefinition/us-core-blood-pressure";
+    let dup = v.lift(url, duplicate.to_json().as_bytes()).unwrap();
+    assert!(dup.extras.contains(&"component[2]".to_string()), "{dup:?}");
+    assert!(!dup.inputs.contains("Ambiguous"));
+    for region in ["us", "au", "ips"] {
+        let result = v.export(region, &inputs(std::slice::from_ref(&bp))).unwrap();
+        let output = &result.resources[0];
+        let profile = output.profile.unwrap();
+        let lift = v.lift(profile.url, bp.to_json().as_bytes()).unwrap();
+        let again = v.lower(profile.url, lift.inputs.as_bytes()).unwrap();
+        assert!(lift.extras.is_empty() && output.extras.is_empty(), "{region}: {lift:?}");
+        for s in [&output.resource, &again.resource] {
+            let actual = parse(s);
+            let Some(Node::Array(parts)) = actual.member("component") else { panic!() };
+            assert_eq!(parts.len(), 2);
+            for part in parts {
+                let concept = part.member("code").unwrap();
+                let Some(Node::Array(codings)) = concept.member("coding") else { panic!() };
+                let id = codings
+                    .iter()
+                    .find(|c| c.member("system").and_then(Node::as_str) == Some("http://loinc.org"))
+                    .unwrap()
+                    .member("code")
+                    .unwrap()
+                    .as_str()
+                    .unwrap();
+                assert_eq!(concept.member("text"), Some(&Node::Str(format!("Host {id}"))));
+                assert!(codings.iter().any(|c| c.member("display") == Some(&Node::Str(format!("Local {id}")))));
+            }
+        }
+    }
+}
+
+#[test]
+fn coverage_type_text_and_non_us_extension_round_trip_once() {
+    let v = Validator::new();
+    let coverage = r#"{"resourceType":"Coverage","status":"active","beneficiary":{"reference":"Patient/u1"},"payor":[{"reference":"Organization/o"}],"class":[{"type":{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/coverage-class","code":"group"}],"text":"Host group"},"value":"1"}]}"#;
+    let url = "http://hl7.org/fhir/us/core/StructureDefinition/us-core-coverage";
+    let lifted = v.lift(url, coverage.as_bytes()).unwrap();
+    let again = v.lower(url, lifted.inputs.as_bytes()).unwrap();
+    let exported = v.export("us", &inputs(&[parse(coverage)])).unwrap();
+    for output in [&again.resource, &exported.resources[0].resource] {
+        assert_eq!(output.matches("Host group").count(), 1, "{output}");
+    }
+    let mut p = patient(&v);
+    put(&mut p, "extension", parse(r#"[{"url":"https://example.org/local","valueString":"once"}]"#));
+    let au = "http://hl7.org.au/fhir/core/StructureDefinition/au-core-patient";
+    let lift = v.lift(au, p.to_json().as_bytes()).unwrap();
+    assert!(!lift.extras.iter().any(|x| x.starts_with("extension")));
+    let output = v.export("au", &inputs(&[p.clone()])).unwrap();
+    assert_eq!(parse(&output.resources[0].resource).member("extension"), p.member("extension"));
+}

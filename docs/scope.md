@@ -515,11 +515,13 @@ carried so references and security labels survive. A required slot the
 record lacks is `missing`; content no slot takes is carried as given where
 the profile's shape allows — a top-level member, an item of a repeating
 element no slice claims (`component[2]`, `code.coding[1]`), a leaf under
-single-valued parents (`code.text`) — and listed as `carried`; the exporter also carries
-`category.text` and `component.code.text` across rebuilt arrays when a
-single coding per item (system, code and version) uniquely identifies
-the source and destination. Ambiguous text and other unmatched content
-such as `component.interpretation` remain in `extras`. Nothing is invented, and nothing is replaced: a record value
+single-valued parents (`code.text`) — and listed as `carried`; the same rule applies to each individual array item. Lift uses the
+profile's labelled path for text and coding data beside fixed codings.
+A concept's `coding` array can include supplied displays, primitive
+carriers and local codings. Lower matches each fixed system and code
+to the supplied instance, regardless of its position. A whole sibling
+such as `category[1]` cannot hide the first category's text. An uncovered
+leaf such as `component.interpretation` can remain in `extras`. Nothing is invented, and nothing is replaced: a record value
 at a leaf the profile fixes that disagrees with it (`conflicts` from
 `lift`: a kPa pressure where the profile fixes mm[Hg]) stops the
 re-profiling — the resource goes out as given with the contradiction in
@@ -594,14 +596,9 @@ US Core resource profiles other than Observation accept optional unsliced
 top-level slots alongside their required and must-support inputs, including
 `Patient.active`, `Patient.deceased[x]`, `Organization.endpoint`,
 `Procedure.basedOn` and `ServiceRequest.performer`. Observation retains
-its profile-specific slots. US export also checks for omitted
-`Observation.code.coding.display`, `component.code.coding.display`,
-`component.code.text`, `category.text` and `Coverage.class.type.text`.
-When the coding uniquely identifies each side, it restores missing labels
-from the input, including primitive extension carriers. Unmatched or
-conflicting labels in rebuilt arrays can appear in `extras`. Keep the
-original or use export to carry
-fields outside those slots. The [US lane](../conformance/us_core.py)
+its profile-specific slots. The shared lift rules above cover
+Observation display and category text and Coverage class type text.
+Keep the original or use export to carry fields outside those slots. The [US lane](../conformance/us_core.py)
 tests declared selection, slot round trips and the two validators. It
 does not assert automatic selection for every sibling, document validity,
 or coverage of every possible element.
