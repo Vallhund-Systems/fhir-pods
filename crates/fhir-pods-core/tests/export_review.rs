@@ -394,3 +394,21 @@ fn coverage_type_text_and_non_us_extension_round_trip_once() {
     let output = v.export("au", &inputs(&[p.clone()])).unwrap();
     assert_eq!(parse(&output.resources[0].resource).member("extension"), p.member("extension"));
 }
+
+#[test]
+fn primitive_extension_only_input_does_not_create_a_second_logical_field() {
+    let v = Validator::new();
+    let p = parse(
+        r#"{"resourceType":"Patient","identifier":[{"system":"https://example.org/id","value":"1"}],"name":[{"family":"Example"}],"gender":"unknown","_birthDate":{"extension":[{"url":"http://hl7.org/fhir/StructureDefinition/data-absent-reason","valueCode":"unknown"}]}}"#,
+    );
+    let au = "http://hl7.org.au/fhir/core/StructureDefinition/au-core-patient";
+    let lifted = v.lift(au, p.to_json().as_bytes()).unwrap();
+    assert!(lifted.extras.is_empty(), "{:?}", lifted.extras);
+    let export = v.export("au", &inputs(std::slice::from_ref(&p))).unwrap();
+    let item = &export.resources[0];
+    assert!(item.validation.is_valid(), "{:?}", item.validation);
+    assert!(item.extras.is_empty());
+    let out = parse(&item.resource);
+    assert!(out.member("birthDate").is_none());
+    assert_eq!(out.member("_birthDate"), p.member("_birthDate"));
+}

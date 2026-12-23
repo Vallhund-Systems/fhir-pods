@@ -22,6 +22,8 @@ and local codings beside profile-fixed codings across regions. A whole
 unclaimed sibling no longer hides uncovered parts of other slices.
 The initial cross-region review counted 55 outputs with duplicate
 extensions removed and 163 with category or component code text retained.
+An extension on an absent primitive such as AU Patient `_birthDate`
+stays on its carrier without creating a second `birthDate` field.
 
 **Breaking change to export in every region.** `"document":false` selects
 regional profiles alone. To keep the previous second-profile checks and

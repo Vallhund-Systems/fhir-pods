@@ -129,7 +129,14 @@ fn is_repeating(resource_type: &'static str, element: &str) -> bool {
         if i + 1 == segs.len() {
             return typing::repeats(c, seg);
         }
-        ctx = typing::child(c, seg).map(|ch| ch.ctx);
+        // Primitive extensions live under the separate _field carrier.
+        // Walking the logical field's extension slices as JSON arrays
+        // would create a second, invalid field when only _field exists.
+        let Some(child) = typing::child(c, seg) else { return false };
+        if crate::document::is_primitive(child.ty) {
+            return false;
+        }
+        ctx = Some(child.ctx);
     }
     false
 }
