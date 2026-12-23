@@ -51,13 +51,13 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("DiagnosticReport.basedOn", super::intern::S165),
+        ("DiagnosticReport.basedOn", super::intern::S171),
         ("DiagnosticReport.subject", &["http://hl7.org/fhir/StructureDefinition/Patient"]),
         ("DiagnosticReport.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
         ("DiagnosticReport.performer", super::intern::S77),
         ("DiagnosticReport.resultsInterpreter", super::intern::S77),
         ("DiagnosticReport.specimen", &["http://hl7.org.au/fhir/StructureDefinition/au-specimen"]),
-        ("DiagnosticReport.result", super::intern::S173),
+        ("DiagnosticReport.result", super::intern::S179),
         ("DiagnosticReport.imagingStudy", &["http://hl7.org/fhir/StructureDefinition/ImagingStudy"]),
         ("DiagnosticReport.media.link", &["http://hl7.org/fhir/StructureDefinition/Media"]),
     ],

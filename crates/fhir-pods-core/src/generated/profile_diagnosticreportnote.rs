@@ -54,7 +54,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("DiagnosticReport.basedOn", super::intern::S75),
         ("DiagnosticReport.subject", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient"]),
         ("DiagnosticReport.encounter", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-encounter"]),
-        ("DiagnosticReport.performer", super::intern::S247),
+        ("DiagnosticReport.performer", super::intern::S253),
         ("DiagnosticReport.resultsInterpreter", super::intern::S77),
         ("DiagnosticReport.specimen", &["http://hl7.org/fhir/StructureDefinition/Specimen"]),
         ("DiagnosticReport.result", &["http://hl7.org/fhir/StructureDefinition/Observation"]),

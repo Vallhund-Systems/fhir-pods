@@ -103,7 +103,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("Observation.partOf", &["http://hl7.org/fhir/uv/ips/StructureDefinition/ImagingStudy-uv-ips"]),
         ("Observation.subject", &["http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"]),
         ("Observation.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
-        ("Observation.performer", super::intern::S137),
+        ("Observation.performer", super::intern::S143),
         ("Observation.specimen", &["http://hl7.org/fhir/StructureDefinition/Specimen"]),
         ("Observation.device", &["http://hl7.org/fhir/uv/ips/StructureDefinition/Device-observer-uv-ips"]),
         ("Observation.hasMember", &["http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-results-radiology-uv-ips"]),

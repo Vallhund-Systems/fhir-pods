@@ -154,7 +154,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("MedicationStatement.subject", &["http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-patient"]),
         ("MedicationStatement.context", super::intern::S44),
         ("MedicationStatement.informationSource", super::intern::S34),
-        ("MedicationStatement.reasonReference", super::intern::S148),
+        ("MedicationStatement.reasonReference", super::intern::S154),
     ],
     deferred: &[
     ],

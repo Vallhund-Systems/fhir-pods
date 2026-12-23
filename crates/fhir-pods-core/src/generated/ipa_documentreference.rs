@@ -80,7 +80,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     ],
     references: &[
         ("DocumentReference.subject", &["http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-patient"]),
-        ("DocumentReference.author", super::intern::S116),
+        ("DocumentReference.author", super::intern::S122),
         ("DocumentReference.authenticator", super::intern::S25),
         ("DocumentReference.custodian", &["http://hl7.org/fhir/StructureDefinition/Organization"]),
         ("DocumentReference.relatesTo.target", &["http://hl7.org/fhir/StructureDefinition/DocumentReference"]),

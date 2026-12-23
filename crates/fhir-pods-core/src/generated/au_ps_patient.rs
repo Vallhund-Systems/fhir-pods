@@ -240,7 +240,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     ],
     references: &[
         ("Patient.contact.organization", &["http://hl7.org/fhir/StructureDefinition/Organization"]),
-        ("Patient.generalPractitioner", super::intern::S149),
+        ("Patient.generalPractitioner", super::intern::S155),
         ("Patient.managingOrganization", &["http://hl7.org/fhir/StructureDefinition/Organization"]),
         ("Patient.link.other", super::intern::S50),
     ],

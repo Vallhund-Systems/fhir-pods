@@ -65,9 +65,9 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("DocumentReference.subject", super::intern::S248),
-        ("DocumentReference.author", super::intern::S249),
-        ("DocumentReference.authenticator", super::intern::S250),
+        ("DocumentReference.subject", super::intern::S254),
+        ("DocumentReference.author", super::intern::S255),
+        ("DocumentReference.authenticator", super::intern::S256),
         ("DocumentReference.custodian", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization"]),
         ("DocumentReference.relatesTo.target", &["http://hl7.org/fhir/StructureDefinition/DocumentReference"]),
         ("DocumentReference.context.encounter", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-encounter"]),

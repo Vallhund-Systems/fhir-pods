@@ -138,7 +138,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
                         max: Max::Bounded(1),
                         fixed: None,
                         required_binding: None,
-                        types: super::intern::S215,
+                        types: super::intern::S221,
                         patterns: &[],
                     },
                 ],

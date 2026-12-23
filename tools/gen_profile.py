@@ -607,6 +607,7 @@ def lowering_of(sd, load=None):
         and ":" not in labelled(e["id"]).rsplit(".", 1)[-1]
     }
     slot_paths = set()
+    optional_inputs = []
 
     # elements the profile's own invariants reach (`value.exists() or
     # dataAbsentReason.exists() …`): optional on their own, but one of them
@@ -685,7 +686,14 @@ def lowering_of(sd, load=None):
         # a base definition (the spec's own AuditEvent, Provenance) fixes
         # nothing: every element is the host's to give
         is_base = sd.get("derivation") != "constraint"
-        if not (required or ms or is_base or unlabelled(lp) in reached):
+        # US Core record inputs include optional whole elements, e.g.
+        # Organization.endpoint can be the sole reference to a contained
+        # Endpoint. Keep Observation's specialised fixed/sliced vocabulary.
+        us_record = (sd.get("url", "").startswith("http://hl7.org/fhir/us/core/StructureDefinition/")
+                     and sd.get("kind") == "resource" and sd.get("type") != "Observation"
+                     and "." not in lp and ":" not in lp and path not in sliced)
+        ordinary = required or ms or is_base or unlabelled(lp) in reached
+        if not (ordinary or us_record):
             continue
         mx = e.get("max")
         mx = int(mx) if mx not in (None, "*") else None
@@ -705,7 +713,15 @@ def lowering_of(sd, load=None):
             ty = types[0]
         if ty != "choice" and ty not in SLOT_TYPES and ty != "BackboneElement":
             continue
-        add_slot(lp, ty, choices, e.get("min", 0) or 0, mx, ms)
+        if ordinary:
+            add_slot(lp, ty, choices, e.get("min", 0) or 0, mx, ms)
+        else:
+            optional_inputs.append((lp, ty, choices, 0, mx, False))
+
+    # A required or MustSupport child may already have registered the
+    # composite (Patient.telecom) with its support flag. Keep that slot.
+    for args in optional_inputs:
+        add_slot(*args)
 
     # a Quantity the profile fixes the unit of (system + code) still needs its number
     for lp, _ in list(fixed):

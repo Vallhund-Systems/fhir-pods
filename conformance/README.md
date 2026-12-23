@@ -5,6 +5,19 @@ validator test cases (`testcases.py`) are separate comparisons. Their inputs,
 terminology settings and denominators differ; agreement is not a blanket
 conformance claim. Run JVM steps one at a time and set `CARGO_BUILD_JOBS=2`.
 
+## US Core records
+
+With the pinned package cache and validator_cli.jar in place, run
+`JAVA_HOME=/opt/homebrew/opt/openjdk@17 CARGO_BUILD_JOBS=2 python3 conformance/us_core.py`.
+The lane reads all 174 US Core 6.1.0 declared example/profile pairs.
+Two more inputs cover the profiles without direct examples, PractitionerRole
+and generic Vital Signs. Each is validated, lifted and lowered. A separate
+export of the original checks declared US selection and verifies that no
+paths remain in export extras. The 27 laboratory or imaging examples
+missing a performer must fail IPS co-validation before a synthetic
+performer is supplied. All 352 emitted resources must validate locally and
+in the release oracle. Derived files stay under `target/us-core`.
+
 ## Published base examples
 
 `base.py` is a regression gate over the JSON examples in

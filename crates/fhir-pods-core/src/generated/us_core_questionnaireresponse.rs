@@ -17,7 +17,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "QuestionnaireResponse.identifier", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "QuestionnaireResponse.implicitRules", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "QuestionnaireResponse.item.answer.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "QuestionnaireResponse.item.answer.value[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S103, patterns: &[] },
+        ElementConstraint { path: "QuestionnaireResponse.item.answer.value[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S107, patterns: &[] },
         ElementConstraint { path: "QuestionnaireResponse.item.definition", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "QuestionnaireResponse.item.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "QuestionnaireResponse.item.linkId", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -128,10 +128,10 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     ],
     references: &[
         ("QuestionnaireResponse.basedOn", super::intern::S52),
-        ("QuestionnaireResponse.partOf", super::intern::S104),
+        ("QuestionnaireResponse.partOf", super::intern::S108),
         ("QuestionnaireResponse.subject", &["http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"]),
         ("QuestionnaireResponse.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
-        ("QuestionnaireResponse.author", super::intern::S105),
+        ("QuestionnaireResponse.author", super::intern::S109),
         ("QuestionnaireResponse.source", super::intern::S87),
     ],
     deferred: &[
@@ -177,5 +177,9 @@ pub static LOWERING: Lowering = Lowering {
         Slot { path: "authored", ty: "dateTime", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "author", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
         Slot { path: "item", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: true },
+        Slot { path: "basedOn", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "partOf", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "encounter", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "source", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
     ],
 };

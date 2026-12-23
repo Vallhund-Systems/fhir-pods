@@ -85,7 +85,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("MedicationStatement.basedOn", super::intern::S42),
         ("MedicationStatement.partOf", super::intern::S43),
         ("MedicationStatement.medication[x]", &["http://hl7.org/fhir/StructureDefinition/Medication"]),
-        ("MedicationStatement.subject", super::intern::S154),
+        ("MedicationStatement.subject", super::intern::S160),
         ("MedicationStatement.context", super::intern::S44),
         ("MedicationStatement.informationSource", super::intern::S34),
         ("MedicationStatement.reasonReference", super::intern::S26),

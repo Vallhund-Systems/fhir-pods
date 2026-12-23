@@ -69,9 +69,9 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("List.subject", super::intern::S157),
+        ("List.subject", super::intern::S163),
         ("List.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
-        ("List.source", super::intern::S171),
+        ("List.source", super::intern::S177),
     ],
     deferred: &[
     ],

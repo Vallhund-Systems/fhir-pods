@@ -70,8 +70,8 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     references: &[
         ("Condition.subject", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient"]),
         ("Condition.encounter", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-encounter"]),
-        ("Condition.recorder", super::intern::S246),
-        ("Condition.asserter", super::intern::S246),
+        ("Condition.recorder", super::intern::S252),
+        ("Condition.asserter", super::intern::S252),
         ("Condition.stage.assessment", super::intern::S11),
     ],
     deferred: &[
@@ -97,7 +97,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "onset[x]",
             ty: "choice",
-            choices: super::intern::S70,
+            choices: super::intern::S63,
             min: 0,
             max: Max::Bounded(1),
             must_support: true,

@@ -45,7 +45,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("Goal.subject", super::intern::S294),
+        ("Goal.subject", super::intern::S300),
         ("Goal.expressedBy", super::intern::S87),
         ("Goal.addresses", super::intern::S88),
         ("Goal.outcomeReference", &["http://hl7.org/fhir/StructureDefinition/Observation"]),

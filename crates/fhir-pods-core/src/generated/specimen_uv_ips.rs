@@ -16,7 +16,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "Specimen.collection.collected[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S41, patterns: &[] },
         ElementConstraint { path: "Specimen.collection.collector", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Specimen.collection.duration", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "Specimen.collection.fastingStatus[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S115, patterns: &[] },
+        ElementConstraint { path: "Specimen.collection.fastingStatus[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S121, patterns: &[] },
         ElementConstraint { path: "Specimen.collection.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Specimen.collection.method", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Specimen.collection.quantity", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },

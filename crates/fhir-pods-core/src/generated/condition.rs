@@ -51,7 +51,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("Condition.subject", super::intern::S154),
+        ("Condition.subject", super::intern::S160),
         ("Condition.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
         ("Condition.recorder", super::intern::S1),
         ("Condition.asserter", super::intern::S1),
@@ -99,7 +99,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "onset[x]",
             ty: "choice",
-            choices: super::intern::S70,
+            choices: super::intern::S63,
             min: 0,
             max: Max::Bounded(1),
             must_support: false,

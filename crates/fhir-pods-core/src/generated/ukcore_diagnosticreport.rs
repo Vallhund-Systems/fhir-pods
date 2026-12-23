@@ -132,7 +132,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     ],
     references: &[
         ("DiagnosticReport.basedOn", super::intern::S75),
-        ("DiagnosticReport.subject", super::intern::S157),
+        ("DiagnosticReport.subject", super::intern::S163),
         ("DiagnosticReport.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
         ("DiagnosticReport.performer", super::intern::S77),
         ("DiagnosticReport.resultsInterpreter", super::intern::S77),

@@ -90,14 +90,14 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("MedicationRequest.reported[x]", super::intern::S117),
+        ("MedicationRequest.reported[x]", super::intern::S123),
         ("MedicationRequest.medication[x]", &["http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-medication"]),
         ("MedicationRequest.subject", &["http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-patient"]),
         ("MedicationRequest.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
-        ("MedicationRequest.requester", super::intern::S118),
+        ("MedicationRequest.requester", super::intern::S124),
         ("MedicationRequest.performer", super::intern::S35),
         ("MedicationRequest.recorder", super::intern::S36),
-        ("MedicationRequest.reasonReference", super::intern::S94),
+        ("MedicationRequest.reasonReference", super::intern::S95),
         ("MedicationRequest.basedOn", super::intern::S38),
         ("MedicationRequest.insurance", super::intern::S39),
         ("MedicationRequest.dispenseRequest.performer", &["http://hl7.org/fhir/StructureDefinition/Organization"]),
@@ -119,7 +119,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "reported[x]",
             ty: "choice",
-            choices: super::intern::S95,
+            choices: super::intern::S96,
             min: 0,
             max: Max::Bounded(1),
             must_support: true,

@@ -111,7 +111,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
                         max: Max::Bounded(1),
                         fixed: None,
                         required_binding: None,
-                        types: super::intern::S236,
+                        types: super::intern::S242,
                         patterns: &[],
                     },
                 ],
@@ -197,7 +197,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "extension:PreferredContactTimes.value[x]",
             ty: "choice",
-            choices: super::intern::S237,
+            choices: super::intern::S243,
             min: 1,
             max: Max::Bounded(1),
             must_support: false,

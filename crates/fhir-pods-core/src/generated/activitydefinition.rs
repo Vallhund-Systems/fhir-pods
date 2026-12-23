@@ -34,7 +34,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "ActivityDefinition.participant.role", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "ActivityDefinition.participant.type", min: 1, max: Max::Bounded(1), fixed: None, required_binding: Some(Binding { value_set: "http://hl7.org/fhir/ValueSet/action-participant-type|4.0.1", kind: BindingKind::Code }), types: &[], patterns: &[] },
         ElementConstraint { path: "ActivityDefinition.priority", min: 0, max: Max::Bounded(1), fixed: None, required_binding: Some(Binding { value_set: "http://hl7.org/fhir/ValueSet/request-priority|4.0.1", kind: BindingKind::Code }), types: &[], patterns: &[] },
-        ElementConstraint { path: "ActivityDefinition.product[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S278, patterns: &[] },
+        ElementConstraint { path: "ActivityDefinition.product[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S284, patterns: &[] },
         ElementConstraint { path: "ActivityDefinition.profile", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "ActivityDefinition.publisher", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "ActivityDefinition.purpose", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -43,7 +43,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "ActivityDefinition.subject[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S28, patterns: &[] },
         ElementConstraint { path: "ActivityDefinition.subtitle", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "ActivityDefinition.text", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "ActivityDefinition.timing[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S279, patterns: &[] },
+        ElementConstraint { path: "ActivityDefinition.timing[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S285, patterns: &[] },
         ElementConstraint { path: "ActivityDefinition.title", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "ActivityDefinition.transform", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "ActivityDefinition.url", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -68,7 +68,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     references: &[
         ("ActivityDefinition.subject[x]", &["http://hl7.org/fhir/StructureDefinition/Group"]),
         ("ActivityDefinition.location", &["http://hl7.org/fhir/StructureDefinition/Location"]),
-        ("ActivityDefinition.product[x]", super::intern::S68),
+        ("ActivityDefinition.product[x]", super::intern::S69),
         ("ActivityDefinition.specimenRequirement", &["http://hl7.org/fhir/StructureDefinition/SpecimenDefinition"]),
         ("ActivityDefinition.observationRequirement", &["http://hl7.org/fhir/StructureDefinition/ObservationDefinition"]),
         ("ActivityDefinition.observationResultRequirement", &["http://hl7.org/fhir/StructureDefinition/ObservationDefinition"]),
@@ -93,7 +93,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "subject[x]",
             ty: "choice",
-            choices: super::intern::S280,
+            choices: super::intern::S286,
             min: 0,
             max: Max::Bounded(1),
             must_support: false,
@@ -133,7 +133,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "timing[x]",
             ty: "choice",
-            choices: super::intern::S281,
+            choices: super::intern::S287,
             min: 0,
             max: Max::Bounded(1),
             must_support: false,
@@ -143,7 +143,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "product[x]",
             ty: "choice",
-            choices: super::intern::S282,
+            choices: super::intern::S288,
             min: 0,
             max: Max::Bounded(1),
             must_support: false,

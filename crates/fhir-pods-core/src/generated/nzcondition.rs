@@ -60,7 +60,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("Condition.subject", super::intern::S154),
+        ("Condition.subject", super::intern::S160),
         ("Condition.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
         ("Condition.recorder", super::intern::S1),
         ("Condition.asserter", super::intern::S1),

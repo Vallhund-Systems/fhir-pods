@@ -32,7 +32,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "Composition.meta.versionId", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Composition.relatesTo.code", min: 1, max: Max::Bounded(1), fixed: None, required_binding: Some(Binding { value_set: "http://hl7.org/fhir/ValueSet/document-relationship-type|4.0.1", kind: BindingKind::Code }), types: &[], patterns: &[] },
         ElementConstraint { path: "Composition.relatesTo.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "Composition.relatesTo.target[x]", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S120, patterns: &[] },
+        ElementConstraint { path: "Composition.relatesTo.target[x]", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S126, patterns: &[] },
         ElementConstraint { path: "Composition.section", min: 3, max: Max::Star, fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Composition.section.code", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Composition.section.emptyReason", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -181,7 +181,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
                 ] },
                 Slicing { path: "$this.entry", closed: false, slices: &[
                     Slice { name: "medicationStatementOrRequest", discriminators: &[
-                        Discriminator::ResolvedProfile { urls: super::intern::S140 },
+                        Discriminator::ResolvedProfile { urls: super::intern::S146 },
                     ], min: 0, max: Max::Star, elements: &[
                     ], invariants: &[
                     ], profiles: &[
@@ -727,11 +727,11 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     references: &[
         ("Composition.subject", &["http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-patient"]),
         ("Composition.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
-        ("Composition.author", super::intern::S141),
-        ("Composition.attester.party", super::intern::S142),
+        ("Composition.author", super::intern::S147),
+        ("Composition.attester.party", super::intern::S148),
         ("Composition.custodian", &["http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-organization"]),
-        ("Composition.relatesTo.target[x]", super::intern::S143),
-        ("Composition.section.author", super::intern::S122),
+        ("Composition.relatesTo.target[x]", super::intern::S149),
+        ("Composition.section.author", super::intern::S128),
     ],
     deferred: &[
     ],

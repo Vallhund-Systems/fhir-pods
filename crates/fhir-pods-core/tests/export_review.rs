@@ -181,3 +181,46 @@ fn missing_record_identity_and_logical_references_have_explicit_coverage_notes()
     let output = v.export("au", &inputs(&[patient(&v), logical])).unwrap();
     assert!(output.resources[1].notes.iter().any(|n| n.contains("patient identity not established")));
 }
+
+#[test]
+fn us_patient_demographics_survive_base_and_regional_slots() {
+    let v = Validator::new();
+    let profile = "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient";
+    let inputs = br#"{
+        "id":"p","identifier":[{"system":"https://example.org/records","value":"a"}],
+        "active":false,"name":[{"family":"Example"}],"gender":"unknown","deceasedBoolean":false,
+        "communication":[{"language":{"text":"English"}}],
+        "extension":[
+          {"url":"http://hl7.org/fhir/us/core/StructureDefinition/us-core-race",
+           "extension":[{"url":"text","valueString":"Reported race"}]},
+          {"url":"http://hl7.org/fhir/us/core/StructureDefinition/us-core-ethnicity",
+           "extension":[{"url":"text","valueString":"Reported ethnicity"}]},
+          {"url":"http://hl7.org/fhir/us/core/StructureDefinition/us-core-tribal-affiliation",
+           "extension":[{"url":"tribalAffiliation","valueCodeableConcept":{"text":"Reported affiliation"}},
+                        {"url":"isEnrolled","valueBoolean":false}]},
+          {"url":"http://hl7.org/fhir/us/core/StructureDefinition/us-core-genderIdentity",
+           "valueCodeableConcept":{"text":"Reported identity"}}
+        ]}"#;
+    let base = v.lower(&format!("{BASE}Patient"), inputs).unwrap();
+    assert!(base.validation.is_valid(), "{:?}", base.validation);
+    let lift = v.lift(profile, base.resource.as_bytes()).unwrap();
+    assert!(lift.extras.is_empty() && lift.missing.is_empty(), "{lift:?}");
+    let lowered = v.lower(profile, lift.inputs.as_bytes()).unwrap();
+    assert!(lowered.validation.is_valid(), "{:?}", lowered.validation);
+    let record = format!(r#"{{"resources":[{}],"document":false}}"#, base.resource);
+    let exported = v.export("us", record.as_bytes()).unwrap();
+    let patient = &exported.resources[0];
+    assert!(patient.validation.is_valid() && patient.extras.is_empty());
+    assert_eq!(patient.profile.unwrap().url, profile);
+    let Node::Object(expected) = parse(std::str::from_utf8(inputs).unwrap()) else { panic!() };
+    for result in [&lowered.resource, &patient.resource] {
+        let actual = parse(result);
+        for (key, value) in &expected {
+            assert_eq!(actual.member(key), Some(value), "{key}");
+        }
+    }
+    let invalid = lowered.resource.replace(r#""url":"text""#, r#""url":"other""#);
+    let result = v.validate(invalid.as_bytes());
+    assert!(!result.is_valid());
+    assert!(result.report.issues.iter().any(|i| i.path.contains("extension:text")));
+}

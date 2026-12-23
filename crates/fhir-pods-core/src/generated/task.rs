@@ -65,12 +65,12 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     references: &[
         ("Task.partOf", &["http://hl7.org/fhir/StructureDefinition/Task"]),
         ("Task.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
-        ("Task.requester", super::intern::S306),
-        ("Task.owner", super::intern::S110),
+        ("Task.requester", super::intern::S307),
+        ("Task.owner", super::intern::S114),
         ("Task.location", &["http://hl7.org/fhir/StructureDefinition/Location"]),
         ("Task.insurance", super::intern::S39),
         ("Task.relevantHistory", &["http://hl7.org/fhir/StructureDefinition/Provenance"]),
-        ("Task.restriction.recipient", super::intern::S307),
+        ("Task.restriction.recipient", super::intern::S308),
     ],
     deferred: &[
     ],

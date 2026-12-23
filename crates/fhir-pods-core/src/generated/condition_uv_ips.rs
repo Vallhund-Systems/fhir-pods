@@ -110,7 +110,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "onset[x]",
             ty: "choice",
-            choices: super::intern::S70,
+            choices: super::intern::S63,
             min: 0,
             max: Max::Bounded(1),
             must_support: true,

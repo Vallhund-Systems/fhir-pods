@@ -515,9 +515,11 @@ carried so references and security labels survive. A required slot the
 record lacks is `missing`; content no slot takes is carried as given where
 the profile's shape allows — a top-level member, an item of a repeating
 element no slice claims (`component[2]`, `code.coding[1]`), a leaf under
-single-valued parents (`code.text`) — and listed as `carried`; what cannot
-be (beneath a repeating element the profile rebuilt, `component.interpretation`)
-is `extras`. Nothing is invented, and nothing is replaced: a record value
+single-valued parents (`code.text`) — and listed as `carried`; the exporter also carries
+`category.text` and `component.code.text` across rebuilt arrays when a
+single coding per item (system, code and version) uniquely identifies
+the source and destination. Ambiguous text and other unmatched content
+such as `component.interpretation` remain in `extras`. Nothing is invented, and nothing is replaced: a record value
 at a leaf the profile fixes that disagrees with it (`conflicts` from
 `lift`: a kPa pressure where the profile fixes mm[Hg]) stops the
 re-profiling — the resource goes out as given with the contradiction in
@@ -539,6 +541,35 @@ record for every region, each resource, the document, the audit event)
 agrees with the reference validator on every verdict; the two IPS documents
 are invalid on both sides offline, for the pregnancy-profile ambiguity the
 IPS's LOINC sets resolve when loaded.
+
+### US Core records
+
+The US region uses US Core 6.1.0 with IPS 2.0.1. Even with
+`"document":false`, the resource checks include any additional IPS
+profile selected for the entry. For laboratory and imaging results, supply
+the actual `Observation.performer` when IPS requires one. Check
+`alsoMissing` and the validation report. A document requires a patient,
+author and date as well. There is no US-specific document assembler.
+
+Lower a Patient against the base or US Core Patient profile. For US Core
+supply at least one identifier with an absolute system and a value, a
+name with family or given (or its data-absent-reason per us-core-6), and
+administrative gender. Supply a stable resource id for references.
+Use the whole `extension` array for race, ethnicity, tribal affiliation,
+birth sex, sex and gender identity. Keep their distinct URLs and nested
+values. The published examples exercise all six. Load licensed expansions
+to resolve required bindings such as birth sex and OMB race category.
+Inspect `binding.unknown` and `must-support` separately from the verdict.
+
+US Core resource profiles other than Observation accept optional unsliced
+top-level slots alongside their required and must-support inputs, including
+`Patient.active`, `Patient.deceased[x]`, `Organization.endpoint`,
+`Procedure.basedOn` and `ServiceRequest.performer`. Observation retains
+its profile-specific slots. Keep the original or use export to carry
+fields outside those slots. The [US lane](../conformance/us_core.py)
+tests declared selection, slot round trips and the two validators. It
+does not assert automatic selection for every sibling, document validity,
+or coverage of every possible element.
 
 ## Deferred slices are said, not silent
 

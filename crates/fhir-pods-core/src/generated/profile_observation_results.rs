@@ -140,9 +140,9 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     references: &[
         ("Observation.basedOn", super::intern::S5),
         ("Observation.partOf", super::intern::S6),
-        ("Observation.subject", super::intern::S268),
+        ("Observation.subject", super::intern::S274),
         ("Observation.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
-        ("Observation.performer", super::intern::S269),
+        ("Observation.performer", super::intern::S275),
         ("Observation.specimen", &["http://hl7.org/fhir/StructureDefinition/Specimen"]),
         ("Observation.device", super::intern::S8),
         ("Observation.hasMember", super::intern::S61),

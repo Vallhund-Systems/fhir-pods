@@ -39,7 +39,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("Schedule.actor", super::intern::S238),
+        ("Schedule.actor", super::intern::S244),
     ],
     deferred: &[
     ],

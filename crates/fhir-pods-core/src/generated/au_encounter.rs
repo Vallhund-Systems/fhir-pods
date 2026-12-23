@@ -66,12 +66,12 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("Encounter.subject", super::intern::S154),
+        ("Encounter.subject", super::intern::S160),
         ("Encounter.episodeOfCare", &["http://hl7.org/fhir/StructureDefinition/EpisodeOfCare"]),
         ("Encounter.basedOn", &["http://hl7.org/fhir/StructureDefinition/ServiceRequest"]),
-        ("Encounter.participant.individual", super::intern::S163),
+        ("Encounter.participant.individual", super::intern::S169),
         ("Encounter.appointment", &["http://hl7.org/fhir/StructureDefinition/Appointment"]),
-        ("Encounter.reasonReference", super::intern::S164),
+        ("Encounter.reasonReference", super::intern::S170),
         ("Encounter.diagnosis.condition", super::intern::S21),
         ("Encounter.account", &["http://hl7.org/fhir/StructureDefinition/Account"]),
         ("Encounter.hospitalization.origin", super::intern::S22),

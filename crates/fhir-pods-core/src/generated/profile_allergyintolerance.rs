@@ -117,8 +117,8 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     references: &[
         ("AllergyIntolerance.patient", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient"]),
         ("AllergyIntolerance.encounter", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-encounter"]),
-        ("AllergyIntolerance.recorder", super::intern::S244),
-        ("AllergyIntolerance.asserter", super::intern::S245),
+        ("AllergyIntolerance.recorder", super::intern::S250),
+        ("AllergyIntolerance.asserter", super::intern::S251),
     ],
     deferred: &[
         ("AllergyIntolerance.code.coding", "@default", "its discriminator (value on system) is outside the compiler's support"),

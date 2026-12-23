@@ -16,7 +16,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "MedicationAdministration.dosage.dose", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "MedicationAdministration.dosage.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "MedicationAdministration.dosage.method", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "MedicationAdministration.dosage.rate[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S167, patterns: &[] },
+        ElementConstraint { path: "MedicationAdministration.dosage.rate[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S173, patterns: &[] },
         ElementConstraint { path: "MedicationAdministration.dosage.route", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "MedicationAdministration.dosage.site", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "MedicationAdministration.dosage.text", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -83,11 +83,11 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("MedicationAdministration.partOf", super::intern::S168),
+        ("MedicationAdministration.partOf", super::intern::S174),
         ("MedicationAdministration.medication[x]", &["http://hl7.org/fhir/StructureDefinition/Medication"]),
-        ("MedicationAdministration.subject", super::intern::S154),
+        ("MedicationAdministration.subject", super::intern::S160),
         ("MedicationAdministration.context", super::intern::S44),
-        ("MedicationAdministration.performer.actor", super::intern::S169),
+        ("MedicationAdministration.performer.actor", super::intern::S175),
         ("MedicationAdministration.reasonReference", super::intern::S26),
         ("MedicationAdministration.request", &["http://hl7.org/fhir/StructureDefinition/MedicationRequest"]),
         ("MedicationAdministration.device", &["http://hl7.org/fhir/StructureDefinition/Device"]),

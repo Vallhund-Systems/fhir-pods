@@ -57,7 +57,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("Coverage.policyHolder", super::intern::S73),
         ("Coverage.subscriber", super::intern::S50),
         ("Coverage.beneficiary", &["http://hl7.org/fhir/StructureDefinition/Patient"]),
-        ("Coverage.payor", super::intern::S155),
+        ("Coverage.payor", super::intern::S161),
         ("Coverage.contract", &["http://hl7.org/fhir/StructureDefinition/Contract"]),
     ],
     deferred: &[

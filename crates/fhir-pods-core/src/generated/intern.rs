@@ -297,8 +297,9 @@ pub static S61: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/MolecularSequence",
 ];
 pub static S62: &[&str] = &["dateTime", "Age", "Period", "Range", "string"];
-pub static S63: &[&str] = &["Timing", "Period", "string"];
-pub static S64: &[&str] = &[
+pub static S63: &[&str] = &["onsetDateTime", "onsetAge", "onsetPeriod", "onsetRange", "onsetString"];
+pub static S64: &[&str] = &["Timing", "Period", "string"];
+pub static S65: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
@@ -307,7 +308,7 @@ pub static S64: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/CareTeam",
 ];
-pub static S65: &[&str] = &[
+pub static S66: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Appointment",
     "http://hl7.org/fhir/StructureDefinition/CommunicationRequest",
     "http://hl7.org/fhir/StructureDefinition/DeviceRequest",
@@ -318,13 +319,13 @@ pub static S65: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/VisionPrescription",
     "http://hl7.org/fhir/StructureDefinition/RequestGroup",
 ];
-pub static S66: &[&str] = &[
+pub static S67: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Condition",
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org/fhir/StructureDefinition/DiagnosticReport",
     "http://hl7.org/fhir/StructureDefinition/DocumentReference",
 ];
-pub static S67: &[&str] = &[
+pub static S68: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/Organization",
@@ -334,9 +335,9 @@ pub static S67: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/HealthcareService",
     "http://hl7.org/fhir/StructureDefinition/Device",
 ];
-pub static S68: &[&str] =
+pub static S69: &[&str] =
     &["http://hl7.org/fhir/StructureDefinition/Medication", "http://hl7.org/fhir/StructureDefinition/Substance"];
-pub static S69: &[&str] = &[
+pub static S70: &[&str] = &[
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitioner",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient",
@@ -344,7 +345,6 @@ pub static S69: &[&str] = &[
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-careteam",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-relatedperson",
 ];
-pub static S70: &[&str] = &["onsetDateTime", "onsetAge", "onsetPeriod", "onsetRange", "onsetString"];
 pub static S71: &[&str] =
     &["abatementDateTime", "abatementAge", "abatementPeriod", "abatementRange", "abatementString"];
 pub static S72: &[&str] = &["Quantity", "Money"];
@@ -489,17 +489,18 @@ pub static S91: &[&str] = &[
 ];
 pub static S92: &[&str] =
     &["http://hl7.org/fhir/StructureDefinition/Patient", "http://hl7.org/fhir/StructureDefinition/Practitioner"];
-pub static S93: &[&str] = &[
+pub static S93: &[&str] = &["statusReasonCodeableConcept", "statusReasonReference"];
+pub static S94: &[&str] = &[
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitioner",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitionerrole",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-relatedperson",
 ];
-pub static S94: &[&str] =
+pub static S95: &[&str] =
     &["http://hl7.org/fhir/StructureDefinition/Condition", "http://hl7.org/fhir/StructureDefinition/Observation"];
-pub static S95: &[&str] = &["reportedBoolean", "reportedReference"];
-pub static S96: &[&str] = &[
+pub static S96: &[&str] = &["reportedBoolean", "reportedReference"];
+pub static S97: &[&str] = &[
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitioner",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient",
@@ -507,12 +508,12 @@ pub static S96: &[&str] = &[
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-careteam",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-relatedperson",
 ];
-pub static S97: &[&str] = &[
+pub static S98: &[&str] = &[
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-screening-assessment",
     "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse",
     "http://hl7.org/fhir/StructureDefinition/MolecularSequence",
 ];
-pub static S98: &[&str] = &[
+pub static S99: &[&str] = &[
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-screening-assessment",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-documentreference",
@@ -520,19 +521,21 @@ pub static S98: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Media",
     "http://hl7.org/fhir/StructureDefinition/MolecularSequence",
 ];
-pub static S99: &[&str] = &[
+pub static S100: &[&str] = &["deceasedBoolean", "deceasedDateTime"];
+pub static S101: &[&str] = &["multipleBirthBoolean", "multipleBirthInteger"];
+pub static S102: &[&str] = &[
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-careplan",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-servicerequest",
 ];
-pub static S100: &[&str] = &[
+pub static S103: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Condition",
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org/fhir/StructureDefinition/Procedure",
     "http://hl7.org/fhir/StructureDefinition/DiagnosticReport",
     "http://hl7.org/fhir/StructureDefinition/DocumentReference",
 ];
-pub static S101: &[&str] = &["Period", "dateTime"];
-pub static S102: &[&str] = &[
+pub static S104: &[&str] = &["Period", "dateTime"];
+pub static S105: &[&str] = &[
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitioner",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient",
@@ -540,7 +543,8 @@ pub static S102: &[&str] = &[
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-relatedperson",
     "http://hl7.org/fhir/StructureDefinition/Device",
 ];
-pub static S103: &[&str] = &[
+pub static S106: &[&str] = &["occurredPeriod", "occurredDateTime"];
+pub static S107: &[&str] = &[
     "boolean",
     "date",
     "dateTime",
@@ -554,32 +558,32 @@ pub static S103: &[&str] = &[
     "Attachment",
     "Reference",
 ];
-pub static S104: &[&str] =
+pub static S108: &[&str] =
     &["http://hl7.org/fhir/StructureDefinition/Observation", "http://hl7.org/fhir/StructureDefinition/Procedure"];
-pub static S105: &[&str] = &[
-    "http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitioner",
-    "http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization",
-    "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient",
-    "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
-    "http://hl7.org/fhir/StructureDefinition/Device",
-    "http://hl7.org/fhir/us/core/StructureDefinition/us-core-relatedperson",
-];
-pub static S106: &[&str] = &["Period", "dateTime", "Timing"];
-pub static S107: &[&str] = &["Quantity", "Ratio", "Range"];
-pub static S108: &[&str] = &[
-    "http://hl7.org/fhir/StructureDefinition/CarePlan",
-    "http://hl7.org/fhir/StructureDefinition/ServiceRequest",
-    "http://hl7.org/fhir/StructureDefinition/MedicationRequest",
-];
 pub static S109: &[&str] = &[
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitioner",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
+    "http://hl7.org/fhir/StructureDefinition/Device",
+    "http://hl7.org/fhir/us/core/StructureDefinition/us-core-relatedperson",
+];
+pub static S110: &[&str] = &["Period", "dateTime", "Timing"];
+pub static S111: &[&str] = &["Quantity", "Ratio", "Range"];
+pub static S112: &[&str] = &[
+    "http://hl7.org/fhir/StructureDefinition/CarePlan",
+    "http://hl7.org/fhir/StructureDefinition/ServiceRequest",
+    "http://hl7.org/fhir/StructureDefinition/MedicationRequest",
+];
+pub static S113: &[&str] = &[
+    "http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitioner",
+    "http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization",
+    "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient",
+    "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-relatedperson",
     "http://hl7.org/fhir/StructureDefinition/Device",
 ];
-pub static S110: &[&str] = &[
+pub static S114: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/Organization",
@@ -589,8 +593,10 @@ pub static S110: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S111: &[&str] = &["occurrencePeriod", "occurrenceDateTime", "occurrenceTiming"];
-pub static S112: &[&str] = &[
+pub static S115: &[&str] = &["occurrencePeriod", "occurrenceDateTime", "occurrenceTiming"];
+pub static S116: &[&str] = &["quantityQuantity", "quantityRatio", "quantityRange"];
+pub static S117: &[&str] = &["asNeededBoolean", "asNeededCodeableConcept"];
+pub static S118: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-documentreference",
     "http://hl7.org/fhir/us/core/StructureDefinition/us-core-questionnaireresponse",
@@ -598,7 +604,7 @@ pub static S112: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Media",
     "http://hl7.org/fhir/StructureDefinition/MolecularSequence",
 ];
-pub static S113: &[&str] = &[
+pub static S119: &[&str] = &[
     "CodeableConcept",
     "Quantity",
     "string",
@@ -611,7 +617,7 @@ pub static S113: &[&str] = &[
     "dateTime",
     "Period",
 ];
-pub static S114: &[&str] = &[
+pub static S120: &[&str] = &[
     "valueCodeableConcept",
     "valueQuantity",
     "valueString",
@@ -624,8 +630,8 @@ pub static S114: &[&str] = &[
     "valueDateTime",
     "valuePeriod",
 ];
-pub static S115: &[&str] = &["CodeableConcept", "Duration"];
-pub static S116: &[&str] = &[
+pub static S121: &[&str] = &["CodeableConcept", "Duration"];
+pub static S122: &[&str] = &[
     "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-practitioner",
     "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-practitionerrole",
     "http://hl7.org/fhir/StructureDefinition/Organization",
@@ -633,12 +639,12 @@ pub static S116: &[&str] = &[
     "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-patient",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S117: &[&str] = &[
+pub static S123: &[&str] = &[
     "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-patient",
     "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-practitioner",
     "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-practitionerrole",
 ];
-pub static S118: &[&str] = &[
+pub static S124: &[&str] = &[
     "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-practitioner",
     "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-practitionerrole",
     "http://hl7.org/fhir/StructureDefinition/Organization",
@@ -646,19 +652,19 @@ pub static S118: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/StructureDefinition/Device",
 ];
-pub static S119: &[&str] = &[
+pub static S125: &[&str] = &[
     "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-practitioner",
     "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-practitionerrole",
     "http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-patient",
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S120: &[&str] = &["Identifier", "Reference"];
-pub static S121: &[&str] = &[
+pub static S126: &[&str] = &["Identifier", "Reference"];
+pub static S127: &[&str] = &[
     "http://hl7.org/fhir/uv/ips/StructureDefinition/MedicationStatement-uv-ips",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/MedicationRequest-uv-ips",
 ];
-pub static S122: &[&str] = &[
+pub static S128: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/Device",
@@ -666,18 +672,18 @@ pub static S122: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/StructureDefinition/Organization",
 ];
-pub static S123: &[&str] = &[
+pub static S129: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/Organization",
 ];
-pub static S124: &[&str] = &[
+pub static S130: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Composition",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips",
 ];
-pub static S125: &[&str] = &[
+pub static S131: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/ServiceRequest",
     "http://hl7.org/fhir/StructureDefinition/Procedure",
     "http://hl7.org/fhir/StructureDefinition/Claim",
@@ -685,27 +691,27 @@ pub static S125: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse",
     "http://hl7.org/fhir/StructureDefinition/DocumentReference",
 ];
-pub static S126: &[&str] = &[
+pub static S132: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Condition",
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org/fhir/StructureDefinition/DiagnosticReport",
     "http://hl7.org/fhir/StructureDefinition/DocumentReference",
     "http://hl7.org/fhir/StructureDefinition/Media",
 ];
-pub static S127: &[&str] = &["timingPeriod", "timingDateTime"];
-pub static S128: &[&str] = &[
+pub static S133: &[&str] = &["timingPeriod", "timingDateTime"];
+pub static S134: &[&str] = &[
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-results-laboratory-pathology-uv-ips",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-results-radiology-uv-ips",
 ];
-pub static S129: &[&str] =
+pub static S135: &[&str] =
     &["http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips", "http://hl7.org/fhir/StructureDefinition/Group"];
-pub static S130: &[&str] = &[
+pub static S136: &[&str] = &[
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Practitioner-uv-ips",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/PractitionerRole-uv-ips",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Organization-uv-ips",
     "http://hl7.org/fhir/StructureDefinition/CareTeam",
 ];
-pub static S131: &[&str] = &[
+pub static S137: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Location",
     "http://hl7.org/fhir/StructureDefinition/Group",
@@ -715,28 +721,28 @@ pub static S131: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Medication",
     "http://hl7.org/fhir/StructureDefinition/Procedure",
 ];
-pub static S132: &[&str] = &[
+pub static S138: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
 ];
-pub static S133: &[&str] = &[
+pub static S139: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/CarePlan",
     "http://hl7.org/fhir/StructureDefinition/ServiceRequest",
     "http://hl7.org/fhir/StructureDefinition/Appointment",
     "http://hl7.org/fhir/StructureDefinition/AppointmentResponse",
     "http://hl7.org/fhir/StructureDefinition/Task",
 ];
-pub static S134: &[&str] = &[
+pub static S140: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Condition",
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org/fhir/StructureDefinition/Media",
     "http://hl7.org/fhir/StructureDefinition/DiagnosticReport",
     "http://hl7.org/fhir/StructureDefinition/DocumentReference",
 ];
-pub static S135: &[&str] = &[
+pub static S141: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/Organization",
@@ -745,13 +751,13 @@ pub static S135: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S136: &[&str] = &[
+pub static S142: &[&str] = &[
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips",
     "http://hl7.org/fhir/StructureDefinition/Group",
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Location",
 ];
-pub static S137: &[&str] = &[
+pub static S143: &[&str] = &[
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Practitioner-uv-ips",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/PractitionerRole-uv-ips",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Organization-uv-ips",
@@ -759,7 +765,7 @@ pub static S137: &[&str] = &[
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S138: &[&str] = &[
+pub static S144: &[&str] = &[
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Device-observer-uv-ips",
@@ -767,7 +773,7 @@ pub static S138: &[&str] = &[
     "http://hl7.org/fhir/uv/ips/StructureDefinition/PractitionerRole-uv-ips",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Organization-uv-ips",
 ];
-pub static S139: &[&str] = &[
+pub static S145: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-pregnancy-edd-uv-ips",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Observation-pregnancy-outcome-uv-ips",
@@ -785,11 +791,11 @@ pub static S139: &[&str] = &[
     "http://hl7.org.au/fhir/core/StructureDefinition/au-core-resprate",
     "http://hl7.org.au/fhir/core/StructureDefinition/au-core-waistcircum",
 ];
-pub static S140: &[&str] = &[
+pub static S146: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-medicationstatement",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-medicationrequest",
 ];
-pub static S141: &[&str] = &[
+pub static S147: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-practitioner",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-practitionerrole",
     "http://hl7.org/fhir/StructureDefinition/Device",
@@ -797,50 +803,50 @@ pub static S141: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-relatedperson",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-organization",
 ];
-pub static S142: &[&str] = &[
+pub static S148: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-patient",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-relatedperson",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-practitioner",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-practitionerrole",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-organization",
 ];
-pub static S143: &[&str] = &[
+pub static S149: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Composition",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-composition",
 ];
-pub static S144: &[&str] = &[
+pub static S150: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-practitioner",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-practitionerrole",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-organization",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-patient",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-relatedperson",
 ];
-pub static S145: &[&str] = &[
+pub static S151: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-practitioner",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-practitionerrole",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-relatedperson",
 ];
-pub static S146: &[&str] = &[
+pub static S152: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-condition",
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-procedure",
 ];
-pub static S147: &[&str] = &[
+pub static S153: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-condition",
     "http://hl7.org/fhir/StructureDefinition/Observation",
 ];
-pub static S148: &[&str] = &[
+pub static S154: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-condition",
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/DiagnosticReport-uv-ips",
 ];
-pub static S149: &[&str] = &[
+pub static S155: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-organization",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-practitioner",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-practitionerrole",
 ];
-pub static S150: &[&str] = &[
+pub static S156: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-patient",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-relatedperson",
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Device-observer-uv-ips",
@@ -848,14 +854,14 @@ pub static S150: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-practitionerrole",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-organization",
 ];
-pub static S151: &[&str] = &[
+pub static S157: &[&str] = &[
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-condition",
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-procedure",
     "http://hl7.org/fhir/StructureDefinition/DocumentReference",
 ];
-pub static S152: &[&str] = &["string", "base64Binary"];
-pub static S153: &[&str] = &[
+pub static S158: &[&str] = &["string", "base64Binary"];
+pub static S159: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/Organization",
@@ -863,14 +869,14 @@ pub static S153: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S154: &[&str] =
+pub static S160: &[&str] =
     &["http://hl7.org/fhir/StructureDefinition/Patient", "http://hl7.org/fhir/StructureDefinition/Group"];
-pub static S155: &[&str] = &[
+pub static S161: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S156: &[&str] = &[
+pub static S162: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/CarePlan",
     "http://hl7.org/fhir/StructureDefinition/ImmunizationRecommendation",
     "http://hl7.org/fhir/StructureDefinition/MedicationRequest",
@@ -878,70 +884,70 @@ pub static S156: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/ServiceRequest",
     "http://hl7.org.au/fhir/StructureDefinition/au-servicerequest",
 ];
-pub static S157: &[&str] = &[
+pub static S163: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Group",
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Location",
 ];
-pub static S158: &[&str] = &[
+pub static S164: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org.au/fhir/StructureDefinition/au-diagnosticresult",
     "http://hl7.org.au/fhir/StructureDefinition/au-imagingresult",
     "http://hl7.org.au/fhir/StructureDefinition/au-pathologyresult",
 ];
-pub static S159: &[&str] = &["dateTime", "Period", "Timing"];
-pub static S160: &[&str] = &[
+pub static S165: &[&str] = &["dateTime", "Period", "Timing"];
+pub static S166: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Group",
     "http://hl7.org/fhir/StructureDefinition/Location",
     "http://hl7.org/fhir/StructureDefinition/Device",
 ];
-pub static S161: &[&str] = &[
+pub static S167: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S162: &[&str] = &[
+pub static S168: &[&str] = &[
     "http://hl7.org.au/fhir/StructureDefinition/au-diagnosticresult",
     "http://hl7.org.au/fhir/StructureDefinition/au-imagingresult",
     "http://hl7.org.au/fhir/StructureDefinition/au-pathologyresult",
 ];
-pub static S163: &[&str] = &[
+pub static S169: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S164: &[&str] = &[
+pub static S170: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Condition",
     "http://hl7.org/fhir/StructureDefinition/Procedure",
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org/fhir/StructureDefinition/ImmunizationRecommendation",
 ];
-pub static S165: &[&str] = &[
+pub static S171: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/ServiceRequest",
     "http://hl7.org.au/fhir/StructureDefinition/au-servicerequest",
     "http://hl7.org/fhir/StructureDefinition/CarePlan",
 ];
-pub static S166: &[&str] = &[
+pub static S172: &[&str] = &[
     "http://hl7.org.au/fhir/StructureDefinition/au-diagnosticresult",
     "http://hl7.org.au/fhir/StructureDefinition/au-imagingresult",
 ];
-pub static S167: &[&str] = &["Ratio", "Quantity"];
-pub static S168: &[&str] = &[
+pub static S173: &[&str] = &["Ratio", "Quantity"];
+pub static S174: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/MedicationAdministration",
     "http://hl7.org/fhir/StructureDefinition/Procedure",
 ];
-pub static S169: &[&str] = &[
+pub static S175: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/StructureDefinition/Device",
 ];
-pub static S170: &[&str] = &[
+pub static S176: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/Organization",
@@ -949,13 +955,13 @@ pub static S170: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S171: &[&str] = &[
+pub static S177: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Device",
 ];
-pub static S172: &[&str] = &[
+pub static S178: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/MedicationStatement",
     "http://hl7.org/fhir/StructureDefinition/MedicationRequest",
     "http://hl7.org/fhir/StructureDefinition/MedicationDispense",
@@ -963,18 +969,18 @@ pub static S172: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Immunization",
     "http://hl7.org.au/fhir/StructureDefinition/au-norelevantfinding",
 ];
-pub static S173: &[&str] = &[
+pub static S179: &[&str] = &[
     "http://hl7.org.au/fhir/StructureDefinition/au-diagnosticresult",
     "http://hl7.org.au/fhir/StructureDefinition/au-pathologyresult",
 ];
-pub static S174: &[&str] = &[
+pub static S180: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Group",
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Substance",
     "http://hl7.org/fhir/StructureDefinition/Location",
 ];
-pub static S175: &[&str] = &[
+pub static S181: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Patient",
@@ -982,7 +988,7 @@ pub static S175: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/Organization",
 ];
-pub static S176: &[&str] = &[
+pub static S182: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Patient",
@@ -994,20 +1000,20 @@ pub static S176: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/CareTeam",
     "http://hl7.org/fhir/StructureDefinition/Endpoint",
 ];
-pub static S177: &[&str] = &["valueDateTime", "valueAge", "valuePeriod", "valueRange", "valueString"];
-pub static S178: &[&str] = &["Reference", "markdown"];
-pub static S179: &[&str] = &[
+pub static S183: &[&str] = &["valueDateTime", "valueAge", "valuePeriod", "valueRange", "valueString"];
+pub static S184: &[&str] = &["Reference", "markdown"];
+pub static S185: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/StructureDefinition/Organization",
 ];
-pub static S180: &[&str] = &["Reference", "canonical", "uri"];
-pub static S181: &[&str] = &["valueReference", "valueCanonical", "valueUri"];
-pub static S182: &[&str] = &["string", "Coding"];
-pub static S183: &[&str] = &["valueString", "valueCoding"];
-pub static S184: &[&str] = &[
+pub static S186: &[&str] = &["Reference", "canonical", "uri"];
+pub static S187: &[&str] = &["valueReference", "valueCanonical", "valueUri"];
+pub static S188: &[&str] = &["string", "Coding"];
+pub static S189: &[&str] = &["valueString", "valueCoding"];
+pub static S190: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
@@ -1015,28 +1021,28 @@ pub static S184: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/StructureDefinition/CareTeam",
 ];
-pub static S185: &[&str] = &["valueDateTime", "valuePeriod"];
-pub static S186: &[&str] = &[
+pub static S191: &[&str] = &["valueDateTime", "valuePeriod"];
+pub static S192: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Condition",
     "http://hl7.org/fhir/StructureDefinition/Procedure",
     "http://hl7.org/fhir/StructureDefinition/MedicationAdministration",
     "http://hl7.org/fhir/StructureDefinition/Immunization",
     "http://hl7.org/fhir/StructureDefinition/MedicationStatement",
 ];
-pub static S187: &[&str] = &["uri", "CodeableConcept"];
-pub static S188: &[&str] = &["valueUri", "valueCodeableConcept"];
-pub static S189: &[&str] = &[
+pub static S193: &[&str] = &["uri", "CodeableConcept"];
+pub static S194: &[&str] = &["valueUri", "valueCodeableConcept"];
+pub static S195: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S190: &[&str] = &[
+pub static S196: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Group",
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Organization",
 ];
-pub static S191: &[&str] = &[
+pub static S197: &[&str] = &[
     "string",
     "boolean",
     "integer",
@@ -1050,13 +1056,13 @@ pub static S191: &[&str] = &[
     "Quantity",
     "Ratio",
 ];
-pub static S192: &[&str] = &[
+pub static S198: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Person",
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S193: &[&str] = &[
+pub static S199: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/CareTeam",
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Group",
@@ -1068,23 +1074,23 @@ pub static S193: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S194: &[&str] = &["Duration", "Range"];
-pub static S195: &[&str] = &["valueDuration", "valueRange"];
-pub static S196: &[&str] = &["canonical", "uri"];
-pub static S197: &[&str] = &["valueCanonical", "valueUri"];
-pub static S198: &[&str] = &["boolean", "string", "integer", "Quantity", "Ratio", "Range"];
-pub static S199: &[&str] = &["dateTime", "instant", "Period"];
-pub static S200: &[&str] = &["valueDateTime", "valueInstant", "valuePeriod"];
-pub static S201: &[&str] = &["string", "Reference"];
-pub static S202: &[&str] = &["valueString", "valueReference"];
-pub static S203: &[&str] = &["CodeableConcept", "canonical"];
-pub static S204: &[&str] = &["valueCodeableConcept", "valueCanonical"];
-pub static S205: &[&str] = &["valueBoolean", "valueCodeableConcept"];
-pub static S206: &[&str] = &["uri", "canonical"];
-pub static S207: &[&str] = &["valueUri", "valueCanonical"];
-pub static S208: &[&str] = &["date", "Age", "boolean"];
-pub static S209: &[&str] = &["valueDate", "valueAge", "valueBoolean"];
-pub static S210: &[&str] = &[
+pub static S200: &[&str] = &["Duration", "Range"];
+pub static S201: &[&str] = &["valueDuration", "valueRange"];
+pub static S202: &[&str] = &["canonical", "uri"];
+pub static S203: &[&str] = &["valueCanonical", "valueUri"];
+pub static S204: &[&str] = &["boolean", "string", "integer", "Quantity", "Ratio", "Range"];
+pub static S205: &[&str] = &["dateTime", "instant", "Period"];
+pub static S206: &[&str] = &["valueDateTime", "valueInstant", "valuePeriod"];
+pub static S207: &[&str] = &["string", "Reference"];
+pub static S208: &[&str] = &["valueString", "valueReference"];
+pub static S209: &[&str] = &["CodeableConcept", "canonical"];
+pub static S210: &[&str] = &["valueCodeableConcept", "valueCanonical"];
+pub static S211: &[&str] = &["valueBoolean", "valueCodeableConcept"];
+pub static S212: &[&str] = &["uri", "canonical"];
+pub static S213: &[&str] = &["valueUri", "valueCanonical"];
+pub static S214: &[&str] = &["date", "Age", "boolean"];
+pub static S215: &[&str] = &["valueDate", "valueAge", "valueBoolean"];
+pub static S216: &[&str] = &[
     "valueBase64Binary",
     "valueBoolean",
     "valueCanonical",
@@ -1136,17 +1142,17 @@ pub static S210: &[&str] = &[
     "valueDosage",
     "valueMeta",
 ];
-pub static S211: &[&str] = &["integer", "Quantity"];
-pub static S212: &[&str] = &["valueInteger", "valueQuantity"];
-pub static S213: &[&str] = &["date", "dateTime", "time", "decimal", "integer", "Quantity"];
-pub static S214: &[&str] =
+pub static S217: &[&str] = &["integer", "Quantity"];
+pub static S218: &[&str] = &["valueInteger", "valueQuantity"];
+pub static S219: &[&str] = &["date", "dateTime", "time", "decimal", "integer", "Quantity"];
+pub static S220: &[&str] =
     &["valueDate", "valueDateTime", "valueTime", "valueDecimal", "valueInteger", "valueQuantity"];
-pub static S215: &[&str] =
+pub static S221: &[&str] =
     &["boolean", "dateTime", "decimal", "integer", "string", "CodeableConcept", "Quantity", "Ratio"];
-pub static S216: &[&str] = &["string", "uri"];
-pub static S217: &[&str] = &["string", "url"];
-pub static S218: &[&str] = &["valueString", "valueUrl"];
-pub static S219: &[&str] = &[
+pub static S222: &[&str] = &["string", "uri"];
+pub static S223: &[&str] = &["string", "url"];
+pub static S224: &[&str] = &["valueString", "valueUrl"];
+pub static S225: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/AllergyIntolerance",
     "http://hl7.org/fhir/StructureDefinition/DiagnosticReport",
     "http://hl7.org/fhir/StructureDefinition/FamilyMemberHistory",
@@ -1159,9 +1165,9 @@ pub static S219: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org/fhir/StructureDefinition/Procedure",
 ];
-pub static S220: &[&str] = &["integer", "date", "time", "string", "Coding", "Reference"];
-pub static S221: &[&str] = &["valueInteger", "valueDate", "valueTime", "valueString", "valueCoding", "valueReference"];
-pub static S222: &[&str] = &[
+pub static S226: &[&str] = &["integer", "date", "time", "string", "Coding", "Reference"];
+pub static S227: &[&str] = &["valueInteger", "valueDate", "valueTime", "valueString", "valueCoding", "valueReference"];
+pub static S228: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
@@ -1169,40 +1175,40 @@ pub static S222: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/StructureDefinition/Organization",
 ];
-pub static S223: &[&str] = &["Period", "Duration"];
-pub static S224: &[&str] = &["valuePeriod", "valueDuration"];
-pub static S225: &[&str] = &["boolean", "CodeableConcept", "Quantity", "Range", "Expression"];
-pub static S226: &[&str] = &["valueBoolean", "valueCodeableConcept", "valueQuantity", "valueRange", "valueExpression"];
-pub static S227: &[&str] = &[
+pub static S229: &[&str] = &["Period", "Duration"];
+pub static S230: &[&str] = &["valuePeriod", "valueDuration"];
+pub static S231: &[&str] = &["boolean", "CodeableConcept", "Quantity", "Range", "Expression"];
+pub static S232: &[&str] = &["valueBoolean", "valueCodeableConcept", "valueQuantity", "valueRange", "valueExpression"];
+pub static S233: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S228: &[&str] = &["string", "markdown"];
-pub static S229: &[&str] = &["valueString", "valueMarkdown"];
-pub static S230: &[&str] = &["string", "code", "integer", "boolean", "decimal", "url", "canonical"];
-pub static S231: &[&str] =
+pub static S234: &[&str] = &["string", "markdown"];
+pub static S235: &[&str] = &["valueString", "valueMarkdown"];
+pub static S236: &[&str] = &["string", "code", "integer", "boolean", "decimal", "url", "canonical"];
+pub static S237: &[&str] =
     &["valueString", "valueCode", "valueInteger", "valueBoolean", "valueDecimal", "valueUrl", "valueCanonical"];
-pub static S232: &[&str] = &["canonical", "Reference", "uri"];
-pub static S233: &[&str] = &[
+pub static S238: &[&str] = &["canonical", "Reference", "uri"];
+pub static S239: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/ActivityDefinition",
     "http://hl7.org/fhir/StructureDefinition/Measure",
     "http://hl7.org/fhir/StructureDefinition/ObservationDefinition",
     "http://hl7.org/fhir/StructureDefinition/PlanDefinition",
     "http://hl7.org/fhir/StructureDefinition/Questionnaire",
 ];
-pub static S234: &[&str] = &["valueCanonical", "valueReference", "valueUri"];
-pub static S235: &[&str] = &[
+pub static S240: &[&str] = &["valueCanonical", "valueReference", "valueUri"];
+pub static S241: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Condition",
     "http://hl7.org/fhir/StructureDefinition/DiagnosticReport",
     "http://hl7.org/fhir/StructureDefinition/DocumentReference",
     "http://hl7.org/fhir/StructureDefinition/Observation",
 ];
-pub static S236: &[&str] = &["string", "Timing"];
-pub static S237: &[&str] = &["valueString", "valueTiming"];
-pub static S238: &[&str] = &[
+pub static S242: &[&str] = &["string", "Timing"];
+pub static S243: &[&str] = &["valueString", "valueTiming"];
+pub static S244: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
@@ -1211,11 +1217,11 @@ pub static S238: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/HealthcareService",
     "http://hl7.org/fhir/StructureDefinition/Location",
 ];
-pub static S239: &[&str] = &["Age", "Range", "string"];
-pub static S240: &[&str] = &["Period", "date", "string"];
-pub static S241: &[&str] = &["Age", "Range", "Period", "string"];
-pub static S242: &[&str] = &["boolean", "Age", "Range", "date", "string"];
-pub static S243: &[&str] = &[
+pub static S245: &[&str] = &["Age", "Range", "string"];
+pub static S246: &[&str] = &["Period", "date", "string"];
+pub static S247: &[&str] = &["Age", "Range", "Period", "string"];
+pub static S248: &[&str] = &["boolean", "Age", "Range", "date", "string"];
+pub static S249: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Condition",
     "http://hl7.org/fhir/StructureDefinition/Observation",
     "http://hl7.org/fhir/StructureDefinition/AllergyIntolerance",
@@ -1223,94 +1229,94 @@ pub static S243: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/DiagnosticReport",
     "http://hl7.org/fhir/StructureDefinition/DocumentReference",
 ];
-pub static S244: &[&str] = &[
+pub static S250: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient",
 ];
-pub static S245: &[&str] = &[
+pub static S251: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
 ];
-pub static S246: &[&str] = &[
+pub static S252: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S247: &[&str] = &[
+pub static S253: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization",
 ];
-pub static S248: &[&str] = &[
+pub static S254: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-device",
 ];
-pub static S249: &[&str] = &[
+pub static S255: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-device",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient",
 ];
-pub static S250: &[&str] = &[
+pub static S256: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization",
 ];
-pub static S251: &[&str] = &[
+pub static S257: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
 ];
-pub static S252: &[&str] = &[
+pub static S258: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-condition",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-procedure",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-observation",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-immunizationrecommendation",
 ];
-pub static S253: &[&str] = &[
+pub static S259: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-condition",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-procedure",
 ];
-pub static S254: &[&str] = &[
+pub static S260: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-location",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization",
 ];
-pub static S255: &[&str] = &[
+pub static S261: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-condition",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-observation",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-diagnosticreport",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-diagnosticreportnote",
 ];
-pub static S256: &[&str] = &[
+pub static S262: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-immunization",
     "http://hl7.org/fhir/StructureDefinition/ImmunizationEvaluation",
 ];
-pub static S257: &[&str] = &[
+pub static S263: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-medicationadministration",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-procedure",
 ];
-pub static S258: &[&str] = &[
+pub static S264: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-encounter",
     "http://hl7.org/fhir/StructureDefinition/EpisodeOfCare",
 ];
-pub static S259: &[&str] = &[
+pub static S265: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-device",
 ];
-pub static S260: &[&str] = &[
+pub static S266: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization",
 ];
-pub static S261: &[&str] = &[
+pub static S267: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization",
@@ -1318,7 +1324,7 @@ pub static S261: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-device",
 ];
-pub static S262: &[&str] = &[
+pub static S268: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization",
@@ -1327,59 +1333,59 @@ pub static S262: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/StructureDefinition/CareTeam",
 ];
-pub static S263: &[&str] = &[
+pub static S269: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-condition",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-observation",
 ];
-pub static S264: &[&str] = &[
+pub static S270: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/CarePlan",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-medicationrequest",
     "http://hl7.org/fhir/StructureDefinition/ServiceRequest",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-immunizationrecommendation",
 ];
-pub static S265: &[&str] = &[
+pub static S271: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-medicationrequest",
     "http://hl7.org/fhir/StructureDefinition/CarePlan",
     "http://hl7.org/fhir/StructureDefinition/ServiceRequest",
 ];
-pub static S266: &[&str] = &[
+pub static S272: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-medicationadministration",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-medicationdispense",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-medicationstatement",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-procedure",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-observation",
 ];
-pub static S267: &[&str] = &[
+pub static S273: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-medicationrequest",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-medicationdispense",
     "http://hl7.org/fhir/StructureDefinition/Claim",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-observation",
     "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse",
 ];
-pub static S268: &[&str] = &[
+pub static S274: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient",
     "http://hl7.org/fhir/StructureDefinition/Group",
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Location",
 ];
-pub static S269: &[&str] = &[
+pub static S275: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient",
 ];
-pub static S270: &[&str] = &[
+pub static S276: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-procedure",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-observation",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-medicationadministration",
 ];
-pub static S271: &[&str] = &[
+pub static S277: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
 ];
-pub static S272: &[&str] = &[
+pub static S278: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-condition",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-observation",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-procedure",
@@ -1387,41 +1393,41 @@ pub static S272: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-diagnosticreportnote",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-documentreference",
 ];
-pub static S273: &[&str] = &[
+pub static S279: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-device",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-medication",
     "http://hl7.org/fhir/StructureDefinition/Substance",
 ];
-pub static S274: &[&str] = &[
+pub static S280: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-servicerequest",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-medicationrequest",
 ];
-pub static S275: &[&str] = &[
+pub static S281: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-location",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-device",
 ];
-pub static S276: &[&str] = &[
+pub static S282: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitioner",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-practitionerrole",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-device",
 ];
-pub static S277: &[&str] = &[
+pub static S283: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-condition",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-observation",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-diagnosticreport",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-diagnosticreportnote",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-documentreference",
 ];
-pub static S278: &[&str] = &["Reference", "CodeableConcept"];
-pub static S279: &[&str] = &["Timing", "dateTime", "Age", "Period", "Range", "Duration"];
-pub static S280: &[&str] = &["subjectCodeableConcept", "subjectReference"];
-pub static S281: &[&str] =
+pub static S284: &[&str] = &["Reference", "CodeableConcept"];
+pub static S285: &[&str] = &["Timing", "dateTime", "Age", "Period", "Range", "Duration"];
+pub static S286: &[&str] = &["subjectCodeableConcept", "subjectReference"];
+pub static S287: &[&str] =
     &["timingTiming", "timingDateTime", "timingAge", "timingPeriod", "timingRange", "timingDuration"];
-pub static S282: &[&str] = &["productReference", "productCodeableConcept"];
-pub static S283: &[&str] = &[
+pub static S288: &[&str] = &["productReference", "productCodeableConcept"];
+pub static S289: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
@@ -1429,8 +1435,8 @@ pub static S283: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/CareTeam",
 ];
-pub static S284: &[&str] = &["string", "Attachment", "Reference"];
-pub static S285: &[&str] = &[
+pub static S290: &[&str] = &["string", "Attachment", "Reference"];
+pub static S291: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/Patient",
@@ -1441,7 +1447,7 @@ pub static S285: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/CareTeam",
     "http://hl7.org/fhir/StructureDefinition/HealthcareService",
 ];
-pub static S286: &[&str] = &[
+pub static S292: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/Patient",
@@ -1450,21 +1456,21 @@ pub static S286: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/StructureDefinition/HealthcareService",
 ];
-pub static S287: &[&str] = &["Attachment", "Reference"];
-pub static S288: &[&str] = &[
+pub static S293: &[&str] = &["Attachment", "Reference"];
+pub static S294: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
 ];
-pub static S289: &[&str] = &[
+pub static S295: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Consent",
     "http://hl7.org/fhir/StructureDefinition/DocumentReference",
     "http://hl7.org/fhir/StructureDefinition/Contract",
     "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse",
 ];
-pub static S290: &[&str] = &[
+pub static S296: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Group",
     "http://hl7.org/fhir/StructureDefinition/CareTeam",
@@ -1474,19 +1480,17 @@ pub static S290: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
 ];
-pub static S291: &[&str] = &["sourceAttachment", "sourceReference"];
-pub static S292: &[&str] = &["Timing", "Period", "dateTime"];
-pub static S293: &[&str] = &["timingTiming", "timingPeriod", "timingDateTime"];
-pub static S294: &[&str] = &[
+pub static S297: &[&str] = &["sourceAttachment", "sourceReference"];
+pub static S298: &[&str] = &["Timing", "Period", "dateTime"];
+pub static S299: &[&str] = &["timingTiming", "timingPeriod", "timingDateTime"];
+pub static S300: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Group",
     "http://hl7.org/fhir/StructureDefinition/Organization",
 ];
-pub static S295: &[&str] = &["deceasedBoolean", "deceasedDateTime"];
-pub static S296: &[&str] = &["multipleBirthBoolean", "multipleBirthInteger"];
-pub static S297: &[&str] = &["dateTime", "Age", "Period", "Duration", "Range", "Timing"];
-pub static S298: &[&str] = &["Quantity", "Range", "CodeableConcept"];
-pub static S299: &[&str] = &[
+pub static S301: &[&str] = &["dateTime", "Age", "Period", "Duration", "Range", "Timing"];
+pub static S302: &[&str] = &["Quantity", "Range", "CodeableConcept"];
+pub static S303: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
@@ -1494,10 +1498,9 @@ pub static S299: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Organization",
 ];
-pub static S300: &[&str] = &["occurredPeriod", "occurredDateTime"];
-pub static S301: &[&str] =
+pub static S304: &[&str] =
     &["boolean", "decimal", "integer", "date", "dateTime", "time", "string", "Coding", "Quantity", "Reference"];
-pub static S302: &[&str] = &[
+pub static S305: &[&str] = &[
     "boolean",
     "decimal",
     "integer",
@@ -1511,10 +1514,8 @@ pub static S302: &[&str] = &[
     "Quantity",
     "Reference",
 ];
-pub static S303: &[&str] = &["quantityQuantity", "quantityRatio", "quantityRange"];
-pub static S304: &[&str] = &["occurrenceDateTime", "occurrencePeriod", "occurrenceTiming"];
-pub static S305: &[&str] = &["asNeededBoolean", "asNeededCodeableConcept"];
-pub static S306: &[&str] = &[
+pub static S306: &[&str] = &["occurrenceDateTime", "occurrencePeriod", "occurrenceTiming"];
+pub static S307: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Organization",
     "http://hl7.org/fhir/StructureDefinition/Patient",
@@ -1522,7 +1523,7 @@ pub static S306: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
 ];
-pub static S307: &[&str] = &[
+pub static S308: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Patient",
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",

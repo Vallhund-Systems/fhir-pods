@@ -59,7 +59,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     references: &[
         ("ImmunizationRecommendation.patient", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient"]),
         ("ImmunizationRecommendation.authority", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization"]),
-        ("ImmunizationRecommendation.recommendation.supportingImmunization", super::intern::S256),
+        ("ImmunizationRecommendation.recommendation.supportingImmunization", super::intern::S262),
     ],
     deferred: &[
         ("ImmunizationRecommendation.recommendation.vaccineCode.coding", "Generic", "its discriminator (pattern on system, pattern on code) is outside the compiler's support"),

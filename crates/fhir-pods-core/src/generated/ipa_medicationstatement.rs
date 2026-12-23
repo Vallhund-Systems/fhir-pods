@@ -69,7 +69,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("MedicationStatement.medication[x]", &["http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-medication"]),
         ("MedicationStatement.subject", &["http://hl7.org/fhir/uv/ipa/StructureDefinition/ipa-patient"]),
         ("MedicationStatement.context", super::intern::S44),
-        ("MedicationStatement.informationSource", super::intern::S119),
+        ("MedicationStatement.informationSource", super::intern::S125),
         ("MedicationStatement.reasonReference", super::intern::S26),
     ],
     deferred: &[

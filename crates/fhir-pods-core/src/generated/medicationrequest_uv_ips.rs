@@ -98,7 +98,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("MedicationRequest.requester", super::intern::S54),
         ("MedicationRequest.performer", super::intern::S35),
         ("MedicationRequest.recorder", super::intern::S36),
-        ("MedicationRequest.reasonReference", super::intern::S94),
+        ("MedicationRequest.reasonReference", super::intern::S95),
         ("MedicationRequest.basedOn", super::intern::S38),
         ("MedicationRequest.insurance", super::intern::S39),
         ("MedicationRequest.dispenseRequest.performer", &["http://hl7.org/fhir/StructureDefinition/Organization"]),

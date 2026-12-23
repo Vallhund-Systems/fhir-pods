@@ -21,7 +21,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "DeviceUseStatement.status", min: 1, max: Max::Bounded(1), fixed: None, required_binding: Some(Binding { value_set: "http://hl7.org/fhir/ValueSet/device-statement-status|4.0.1", kind: BindingKind::Code }), types: &[], patterns: &[] },
         ElementConstraint { path: "DeviceUseStatement.subject", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "DeviceUseStatement.text", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "DeviceUseStatement.timing[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S292, patterns: &[] },
+        ElementConstraint { path: "DeviceUseStatement.timing[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S298, patterns: &[] },
     ],
     slicings: &[
     ],
@@ -39,11 +39,11 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     ],
     references: &[
         ("DeviceUseStatement.basedOn", &["http://hl7.org/fhir/StructureDefinition/ServiceRequest"]),
-        ("DeviceUseStatement.subject", super::intern::S154),
-        ("DeviceUseStatement.derivedFrom", super::intern::S125),
+        ("DeviceUseStatement.subject", super::intern::S160),
+        ("DeviceUseStatement.derivedFrom", super::intern::S131),
         ("DeviceUseStatement.source", super::intern::S87),
         ("DeviceUseStatement.device", &["http://hl7.org/fhir/StructureDefinition/Device"]),
-        ("DeviceUseStatement.reasonReference", super::intern::S126),
+        ("DeviceUseStatement.reasonReference", super::intern::S132),
     ],
     deferred: &[
     ],
@@ -62,7 +62,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "timing[x]",
             ty: "choice",
-            choices: super::intern::S293,
+            choices: super::intern::S299,
             min: 0,
             max: Max::Bounded(1),
             must_support: false,

@@ -878,16 +878,87 @@ pub fn export_with(
     Ok(Exported { region, resources, document, audit })
 }
 
+/// Category and component slices can be rebuilt in a different order.
+/// Transfer text only when one coding identifies a unique concept on
+/// both sides. A partial or ambiguous match leaves the path in extras.
+fn carry_concept_text(given: &Node, out: &mut Node, field: &str) -> bool {
+    let (Some(Node::Array(source)), Some(Node::Array(target))) = (given.member(field), out.member_mut(field)) else {
+        return false;
+    };
+    fn concept<'a>(item: &'a Node, field: &str) -> Option<&'a Node> {
+        if field == "component" {
+            item.member("code")
+        } else {
+            Some(item)
+        }
+    }
+    type CodingKey<'a> = (&'a str, &'a str, Option<&'a str>);
+    fn key(item: &Node) -> Option<CodingKey<'_>> {
+        let Node::Array(codings) = item.member("coding")? else { return None };
+        let [coding] = codings.as_slice() else { return None };
+        Some((
+            coding.member("system")?.as_str()?,
+            coding.member("code")?.as_str()?,
+            coding.member("version").and_then(Node::as_str),
+        ))
+    }
+    fn index<'a>(items: &'a [Node], field: &str) -> Option<alloc::collections::BTreeMap<CodingKey<'a>, usize>> {
+        let mut map = alloc::collections::BTreeMap::new();
+        for (i, item) in items.iter().enumerate() {
+            if map.insert(key(concept(item, field)?)?, i).is_some() {
+                return None;
+            }
+        }
+        Some(map)
+    }
+    let (Some(from), Some(to)) = (index(source, field), index(target, field)) else { return false };
+    let mut transfers = Vec::new();
+    for (key, i) in from {
+        let Some(src) = concept(&source[i], field) else { return false };
+        if src.member("text").is_none() {
+            continue;
+        }
+        let Some(&j) = to.get(&key) else { return false };
+        let Some(dst) = concept(&target[j], field) else { return false };
+        for name in ["text", "_text"] {
+            if let Some(value) = src.member(name) {
+                if dst.member(name).is_some_and(|existing| existing != value) {
+                    return false;
+                }
+                transfers.push((j, name, value));
+            }
+        }
+    }
+    if transfers.is_empty() {
+        return false;
+    }
+    for (j, name, value) in transfers {
+        let dst = &mut target[j];
+        let dst = if field == "component" { dst.member_mut("code").expect("indexed concept") } else { dst };
+        dst.member_or_insert(name, value.clone());
+    }
+    true
+}
+
 /// Carry the given resource's `extras` into the lowered one where its
 /// shape allows: a top-level member the lowered resource lacks; an item of
 /// a repeating element no slice claimed (`component[2]`), appended; a leaf
 /// under single-valued parents that exist in both (`code.text`). Anything
-/// beneath a repeating element the profile rebuilt is left out and named.
+/// beneath a rebuilt array without an unambiguous match is left out and named.
 /// Returns (carried, left out).
 fn carry_back(given: &Node, out: &mut Node, extras: &[String]) -> (Vec<String>, Vec<String>) {
     let mut carried = Vec::new();
     let mut left = Vec::new();
     for path in extras {
+        let concept_field = match path.as_str() {
+            "category.text" => Some("category"),
+            "component.code.text" => Some("component"),
+            _ => None,
+        };
+        if concept_field.is_some_and(|field| carry_concept_text(given, out, field)) {
+            carried.push(path.clone());
+            continue;
+        }
         // `component[2]`: an unclaimed item of a repeating element
         if let Some((element, idx)) = path.rsplit_once('[').and_then(|(e, i)| i.strip_suffix(']').map(|i| (e, i))) {
             let Ok(i) = idx.parse::<usize>() else {
@@ -1122,4 +1193,33 @@ impl Validator {
         let parsed = crate::json::parse(inputs).map_err(|_| ExportError::InputsNotAnObject)?;
         export_with(region, &parsed, self, tx)
     }
+}
+
+#[test]
+fn concept_text_follows_the_code_and_ambiguous_matches_are_left_out() {
+    let parse = |s: &str| Node::from_value(&crate::json::parse(s.as_bytes()).unwrap());
+    let given = parse(
+        r#"{"component":[
+        {"code":{"coding":[{"system":"urn:test","code":"a"}],"text":"First"}},
+        {"code":{"coding":[{"system":"urn:test","code":"b"}],"text":"Second"}}]}"#,
+    );
+    let mut out = parse(
+        r#"{"component":[
+        {"code":{"coding":[{"system":"urn:test","code":"b"}]}},
+        {"code":{"coding":[{"system":"urn:test","code":"a"}]}}]}"#,
+    );
+    let path = [String::from("component.code.text")];
+    assert_eq!(carry_back(&given, &mut out, &path), (path.to_vec(), Vec::new()));
+    let Node::Array(items) = out.member("component").unwrap() else { panic!() };
+    for (item, text) in items.iter().zip(["Second", "First"]) {
+        assert_eq!(item.member("code").unwrap().member("text").unwrap().as_str(), Some(text));
+    }
+    let mut duplicate = parse(
+        r#"{"component":[
+        {"code":{"coding":[{"system":"urn:test","code":"a"}]}},
+        {"code":{"coding":[{"system":"urn:test","code":"a"}]}}]}"#,
+    );
+    let original = duplicate.clone();
+    assert_eq!(carry_back(&given, &mut duplicate, &path), (Vec::new(), path.to_vec()));
+    assert_eq!(duplicate, original);
 }

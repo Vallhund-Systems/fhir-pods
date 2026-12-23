@@ -121,7 +121,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("Observation.partOf", super::intern::S6),
         ("Observation.subject", &["http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-patient"]),
         ("Observation.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
-        ("Observation.performer", super::intern::S144),
+        ("Observation.performer", super::intern::S150),
         ("Observation.specimen", &["http://hl7.org.au/fhir/StructureDefinition/au-specimen"]),
         ("Observation.device", super::intern::S8),
         ("Observation.hasMember", &["http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-diagnosticresult-path"]),

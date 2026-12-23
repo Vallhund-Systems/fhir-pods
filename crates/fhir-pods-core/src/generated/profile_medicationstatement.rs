@@ -62,14 +62,14 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("MedicationStatement.basedOn", super::intern::S265),
-        ("MedicationStatement.partOf", super::intern::S266),
+        ("MedicationStatement.basedOn", super::intern::S271),
+        ("MedicationStatement.partOf", super::intern::S272),
         ("MedicationStatement.medication[x]", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-medication"]),
         ("MedicationStatement.subject", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient"]),
-        ("MedicationStatement.context", super::intern::S258),
-        ("MedicationStatement.informationSource", super::intern::S260),
-        ("MedicationStatement.derivedFrom", super::intern::S267),
-        ("MedicationStatement.reasonReference", super::intern::S255),
+        ("MedicationStatement.context", super::intern::S264),
+        ("MedicationStatement.informationSource", super::intern::S266),
+        ("MedicationStatement.derivedFrom", super::intern::S273),
+        ("MedicationStatement.reasonReference", super::intern::S261),
     ],
     deferred: &[
     ],

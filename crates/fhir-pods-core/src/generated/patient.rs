@@ -74,7 +74,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "deceased[x]",
             ty: "choice",
-            choices: super::intern::S295,
+            choices: super::intern::S100,
             min: 0,
             max: Max::Bounded(1),
             must_support: false,
@@ -91,7 +91,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "multipleBirth[x]",
             ty: "choice",
-            choices: super::intern::S296,
+            choices: super::intern::S101,
             min: 0,
             max: Max::Bounded(1),
             must_support: false,

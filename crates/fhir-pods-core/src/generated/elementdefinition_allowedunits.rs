@@ -46,7 +46,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
                 value_set: "http://hl7.org/fhir/ValueSet/ucum-units",
                 kind: BindingKind::CodeableConcept,
             }),
-            types: super::intern::S203,
+            types: super::intern::S209,
             patterns: &[],
         },
     ],
@@ -66,7 +66,7 @@ pub static LOWERING: Lowering = Lowering {
     slots: &[Slot {
         path: "value[x]",
         ty: "choice",
-        choices: super::intern::S204,
+        choices: super::intern::S210,
         min: 1,
         max: Max::Bounded(1),
         must_support: false,

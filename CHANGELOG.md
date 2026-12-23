@@ -14,6 +14,11 @@ decimal fields and compares like-unit range endpoints for rng-2.
 Different units still yield `not-supported.fhirpath` because the runtime
 does not convert units.
 
+US Core record slots now retain optional top-level data including a
+contained Endpoint's referencing field, Patient.active and deceased[x].
+Export carries category and component code text across reordered slices
+with unique coding matches. US export still checks IPS entry requirements.
+
 ## 0.29.0
 
 **A reference that resolves to nothing is the empty collection, a host

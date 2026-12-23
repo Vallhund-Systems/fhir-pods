@@ -34,7 +34,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
             max: Max::Bounded(1),
             fixed: None,
             required_binding: None,
-            types: super::intern::S180,
+            types: super::intern::S186,
             patterns: &[],
         },
     ],
@@ -54,7 +54,7 @@ pub static LOWERING: Lowering = Lowering {
     slots: &[Slot {
         path: "value[x]",
         ty: "choice",
-        choices: super::intern::S181,
+        choices: super::intern::S187,
         min: 1,
         max: Max::Bounded(1),
         must_support: false,

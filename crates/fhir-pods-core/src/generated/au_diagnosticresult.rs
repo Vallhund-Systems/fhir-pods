@@ -75,7 +75,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("Observation.performer", super::intern::S7),
         ("Observation.specimen", &["http://hl7.org/fhir/StructureDefinition/Specimen"]),
         ("Observation.device", super::intern::S8),
-        ("Observation.hasMember", super::intern::S162),
+        ("Observation.hasMember", super::intern::S168),
         ("Observation.derivedFrom", super::intern::S15),
     ],
     deferred: &[

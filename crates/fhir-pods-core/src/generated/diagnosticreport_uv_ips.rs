@@ -43,7 +43,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ] },
         Slicing { path: "DiagnosticReport.result", closed: false, slices: &[
             Slice { name: "observation-results", discriminators: &[
-                Discriminator::ResolvedProfile { urls: super::intern::S128 },
+                Discriminator::ResolvedProfile { urls: super::intern::S134 },
             ], min: 0, max: Max::Star, elements: &[
             ], invariants: &[
             ], profiles: &[
@@ -70,9 +70,9 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     ],
     references: &[
         ("DiagnosticReport.basedOn", super::intern::S75),
-        ("DiagnosticReport.subject", super::intern::S129),
+        ("DiagnosticReport.subject", super::intern::S135),
         ("DiagnosticReport.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
-        ("DiagnosticReport.performer", super::intern::S130),
+        ("DiagnosticReport.performer", super::intern::S136),
         ("DiagnosticReport.resultsInterpreter", super::intern::S77),
         ("DiagnosticReport.specimen", &["http://hl7.org/fhir/uv/ips/StructureDefinition/Specimen-uv-ips"]),
         ("DiagnosticReport.result", &["http://hl7.org/fhir/StructureDefinition/Observation"]),
