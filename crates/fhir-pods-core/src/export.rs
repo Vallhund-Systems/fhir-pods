@@ -525,12 +525,23 @@ fn single_lineage(candidates: &[&'static CompiledProfile]) -> Option<&'static Co
 
 /// The profiles for a resource in `region`, or why there is none.
 pub fn select(region: &Region, resource: &Node, tx: &dyn TerminologyProvider) -> Result<Selection, String> {
+    select_for_export(region, resource, tx, true)
+}
+
+fn select_for_export(
+    region: &Region,
+    resource: &Node,
+    tx: &dyn TerminologyProvider,
+    wants_document: bool,
+) -> Result<Selection, String> {
     let rt = resource.member("resourceType").and_then(Node::as_str).unwrap_or("");
     let scoped =
         crate::terminology_context::ResourceProvider::new(tx, rt, resource.member("id").and_then(Node::as_str));
     let tx = &scoped as &dyn TerminologyProvider;
     let own = region.candidates(rt);
-    let document = region.document_candidates(rt);
+    // US Core is also a standalone exchange contract. Only the IPS
+    // document path can select an IPS fallback or add an IPS declaration.
+    let document = if region.name == "us" && !wants_document { Vec::new() } else { region.document_candidates(rt) };
     if own.is_empty() && document.is_empty() {
         return Err(format!("no {} profile for {rt}", region.title));
     }
@@ -696,6 +707,7 @@ pub fn export_with(
     let member = |k: &str| members.iter().find(|(m, _)| m.as_ref() == k).map(|(_, v)| v);
     let Some(Value::Array(given)) = member("resources") else { return Err(ExportError::ResourcesNotAnArray) };
 
+    let wants_document = !matches!(member("document"), Some(Value::Bool(false)));
     // one patient: the record's Patient, and every resource about someone
     let patient_ids: Vec<String> = given
         .iter()
@@ -743,7 +755,7 @@ pub fn export_with(
                 });
                 Ok(())
             };
-        match select(region, &node, tx) {
+        match select_for_export(region, &node, tx, wants_document) {
             Ok(Selection { target, also, mut notes }) => {
                 notes.extend(identity_notes);
                 // the profile was chosen by the resource's own type, so a
@@ -815,7 +827,6 @@ pub fn export_with(
     }
 
     // the region's document, from the exported resources
-    let wants_document = !matches!(member("document"), Some(Value::Bool(false)));
     let document = match region.document {
         Some(kind) if wants_document => {
             let mut s = String::from("{\"resources\":[");

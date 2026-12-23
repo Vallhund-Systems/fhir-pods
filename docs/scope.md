@@ -544,9 +544,12 @@ IPS's LOINC sets resolve when loaded.
 
 ### US Core records
 
-The US region uses US Core 6.1.0 with IPS 2.0.1. Even with
-`"document":false`, the resource checks include any additional IPS
-profile selected for the entry. For laboratory and imaging results, supply
+The US region uses US Core 6.1.0 with IPS 2.0.1. With
+`"document":false`, US export selects only US Core profiles, without
+adding IPS entry profiles or using an IPS fallback. Resources with no
+match still go out as given and their explicit declarations are validated.
+The default or `"document":true` also checks the IPS entry requirements.
+For laboratory and imaging results in the document, supply
 the actual `Observation.performer` when IPS requires one. Check
 `alsoMissing` and the validation report. A document requires a patient,
 author and date as well. There is no US-specific document assembler.

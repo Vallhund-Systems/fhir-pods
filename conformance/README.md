@@ -14,9 +14,13 @@ Two more inputs cover the profiles without direct examples, PractitionerRole
 and generic Vital Signs. Each is validated, lifted and lowered. A separate
 export of the original checks declared US selection and verifies that no
 paths remain in export extras. The 27 laboratory or imaging examples
-missing a performer must fail IPS co-validation before a synthetic
-performer is supplied. All 352 emitted resources must validate locally and
-in the release oracle. Derived files stay under `target/us-core`.
+missing a performer must pass resource-only export unchanged and report
+the missing performer when an IPS document is requested. All 352 emitted resources must validate locally and
+in the release oracle. For the 18 examples of CarePlan, CareTeam, Goal,
+Encounter, ServiceRequest, Procedure and Patient, the lane also compares
+the same export via base slots, without a regional declaration. It checks
+the Patient example inside an IPS document locally. Derived files stay
+under `target/us-core`.
 
 ## Host episode definitions
 
@@ -24,6 +28,8 @@ Run `JAVA_HOME=/opt/homebrew/opt/openjdk@17 CARGO_BUILD_JOBS=2 python3 conforman
 with the same cache. A private feature build and the release oracle load
 the same synthetic definitions. Each of the thirteen profiles must accept
 the coded extension, reject a nonmember, and reject the missing value.
+Pass `--wasm` to build the pod with `FEATURES=host-profiles` and verify
+the same 39 cases through the JS wrapper with the table loaded.
 See [the input guide](../docs/episode.md).
 
 ## Published base examples

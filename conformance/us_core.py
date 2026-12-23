@@ -51,29 +51,56 @@ def check(url, resource):
         for field in ("extension", "identifier", "active", "deceasedDateTime", "_gender"):
             assert lowered.get(field) == resource.get(field), field
 
-    def export(source, status):
-        result = cli("export", "us", data={"document": False, "resources": [source]}, status=status)
+    def export(source):
+        result = cli("export", "us", data={"document": False, "resources": [source]})
         item = result["resources"][0]
         assert item["profile"]["url"] == url, item
         assert not item["extras"], item["extras"]
+        assert item["also"] is None and not item["alsoMissing"]
+        assert item["resource"]["meta"]["profile"] == [url]
         return item
 
-    # IPS requires the actual performer on result observations. First prove
-    # the missing field is reported. Then add synthetic host context.
+    exported = export(resource)["resource"]
+    # The same result must still report the missing performer when
+    # requesting an IPS. Inspect the resource verdict independently of
+    # offline document issues such as ambiguous pregnancy slices.
     needs_performer = (url in (US + "us-core-observation-lab", US + "us-core-observation-clinical-result")
                        and "performer" not in resource
                        and any(c.get("code") in ("laboratory", "imaging")
                                for cat in resource.get("category", []) for c in cat.get("coding", [])))
     if needs_performer:
-        incomplete = export(resource, 1)
+        patient = json.loads((PKG / "example/Patient-example.json").read_text())
+        patient["id"] = resource["subject"]["reference"].split("/")[-1]
+        record = {"document": True, "resources": [patient, resource],
+                  "author": "Patient/" + patient["id"], "date": "2026-12-23T12:00:00Z"}
+        incomplete = cli("export", "us", data=record, status=1)["resources"][1]
+        assert "/uv/ips/" in incomplete["also"]["url"]
         assert incomplete["alsoMissing"] == ["performer"]
-        resource = dict(resource, performer=[{"reference": "Practitioner/synthetic"}])
-    exported = export(resource, 0)["resource"]
-    if resource["resourceType"] == "Patient":
+        assert not incomplete["validation"]["valid"]
+        assert any(i["path"] == "Observation.performer" and i["severity"] == "error"
+                   for i in incomplete["validation"]["issues"])
+    kind = resource["resourceType"]
+    if kind in {"CarePlan", "CareTeam", "Goal", "Encounter", "ServiceRequest", "Procedure", "Patient"}:
+        # Check the actual region-neutral route too. Same bytes of data
+        # (object key order aside) as the declared output sent to the oracle.
+        base = "http://hl7.org/fhir/StructureDefinition/" + kind
+        base_inputs = cli("lift", base, data=resource)
+        assert not base_inputs["extras"]
+        record = cli("lower", base, data=base_inputs["inputs"])["resource"]
+        assert record["meta"]["profile"] == [base]
+        assert export(record)["resource"] == exported
+    if kind == "Patient":
         assert exported["extension"] == resource["extension"]
         assert exported["identifier"] == resource["identifier"]
+        if resource["id"] == "example":
+            summary = cli("export", "us", data={"resources": [resource], "author": "Patient/example",
+                                                 "date": "2026-12-23T12:00:00Z"})["document"]
+            assert summary["kind"] == "ips" and not summary["omitted"]
+            entries = summary["document"]["entry"]
+            assert entries[0]["resource"]["resourceType"] == "Composition"
+            assert entries[1]["resource"]["extension"] == resource["extension"]
     cli("validate", data=exported)
-    return lowered, exported
+    return (lowered, exported), needs_performer
 
 
 def main():
@@ -83,7 +110,7 @@ def main():
     registry = {p["url"] for p in cli("profiles")["profiles"]}
     sources = examples()
     files = []
-    profiles = 0
+    profiles = performer_checks = 0
     for definition in sorted(PKG.glob("StructureDefinition-*.json")):
         sd = json.loads(definition.read_text())
         url = sd["url"]
@@ -94,12 +121,15 @@ def main():
         assert cli("slots", url)["slots"] and sources[url], url
         for name, source in sources[url]:
             try:
-                for operation, output in zip(("lower", "export"), check(url, source)):
+                outputs, checked = check(url, source)
+                performer_checks += int(checked)
+                for operation, output in zip(("lower", "export"), outputs):
                     path = OUT / f"{sd['id']}-{name}-{operation}.json"
                     path.write_text(json.dumps(output))
                     files.append(str(path))
             except Exception as error:
                 raise ValueError(f"{url} {name}: {error}") from error
+    assert performer_checks == 27, performer_checks
     assert profiles == 49 and len(files) == 352, (profiles, len(files))
     run.CORPUS = str(OUT)
     oracle = run.oracle_batch(files)

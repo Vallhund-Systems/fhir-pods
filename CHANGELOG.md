@@ -17,7 +17,9 @@ does not convert units.
 US Core record slots now retain optional top-level data including a
 contained Endpoint's referencing field, Patient.active and deceased[x].
 Export carries category and component code text across reordered slices
-with unique coding matches. US export still checks IPS entry requirements.
+with unique coding matches. US export with
+`document: false` selects US Core alone. Requesting a document (the
+default) still checks IPS entry requirements. Other regions are unchanged.
 
 A host-supplied extension in the top-level array satisfies its required
 URL slice without lowering appending a second, empty extension. The host

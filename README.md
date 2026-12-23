@@ -211,7 +211,9 @@ local coding beside LOINC's) and verified with the rest; what cannot be
 (beneath a repeating element the profile rebuilt) is `extras`, named. A
 record that contradicts what the profile fixes (a pressure in kPa where
 the profile fixes mm[Hg]) is not re-profiled: it goes out as given with
-the contradiction in `note`. Where the region's document asks its entries
+the contradiction in `note`. For US resources alone, set `document: false` to select US Core without
+adding IPS declarations. Other regions retain their entry profile checks.
+Where the region's document asks its entries
 for a second profile (the IPS's Condition beside US Core's), it is
 declared alongside and verified too (`also`, `alsoMissing`). A resource
 nothing in the region profiles goes out as given, base-validated, with the

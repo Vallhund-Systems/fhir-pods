@@ -214,6 +214,13 @@ fn a_declared_profile_settles_the_choice_and_content_no_slot_takes_is_named() {
     let e = v.export("us", format!(r#"{{"resources":[{obs}],"document":false}}"#).as_bytes()).unwrap();
     let o = &e.resources[0];
     assert_eq!(o.profile.unwrap().url, "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab");
+    assert!(o.also.is_none() && o.also_missing.is_empty());
+    assert!(o.validation.is_valid(), "{}", wire::report(&o.validation));
+    assert!(!o.resource.contains("Observation-results-laboratory-pathology-uv-ips"));
+    assert_eq!(o.carried, ["bodySite"]);
+    let patient = record(&v).remove(0);
+    let e = v.export("us", inputs(&[patient, obs.into()], "").as_bytes()).unwrap();
+    let o = &e.resources[1];
     // the region's document (the IPS) asks its Results entries for the IPS
     // laboratory profile too: declared beside US Core's, verified, and what
     // it requires that the record lacks is named — the IPS wants a performer
