@@ -17,7 +17,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "QuestionnaireResponse.identifier", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "QuestionnaireResponse.implicitRules", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "QuestionnaireResponse.item.answer.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "QuestionnaireResponse.item.answer.value[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S285, patterns: &[] },
+        ElementConstraint { path: "QuestionnaireResponse.item.answer.value[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S302, patterns: &[] },
         ElementConstraint { path: "QuestionnaireResponse.item.definition", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "QuestionnaireResponse.item.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "QuestionnaireResponse.item.linkId", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },

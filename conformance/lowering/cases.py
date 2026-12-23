@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Fixed synthetic slot-shape, shorthand, preservation and conflict examples."""
 import copy
+import json
+from pathlib import Path
 AU='http://hl7.org.au/fhir/core/StructureDefinition/'
 US='http://hl7.org/fhir/us/core/StructureDefinition/'
 BASE='http://hl7.org/fhir/StructureDefinition/'
@@ -26,6 +28,26 @@ def cases():
         add('full-'+ty,profile,inputs,slot_type=ty,preserve=[[*(path or key.split('.')),value]])
         inputs[key]=False if ty!='boolean' else 'true'
         add('wrong-kind-'+ty,profile,inputs,'invalid',slot_type=ty,issue={'path':key,'code':'value'})
+    episode=json.loads(Path(__file__).with_name('episode.json').read_text())
+    for resource, inputs in episode.items():
+        key='lifecycleStatus' if resource=='Goal' else 'status'
+        add('episode-'+resource,BASE+resource,inputs,preserve=[[key,inputs[key]]])
+        add('episode-invalid-'+resource,BASE+resource,{**inputs,key:'invalid-status'},'invalid',
+            issue={'path':resource+'.'+key,'code':'code-invalid'})
+    plan=episode['PlanDefinition']
+    slot('ContactDetail',BASE+'PlanDefinition',plan,'contact',{'name':'Scheduling'},['contact',0])
+    slot('markdown',BASE+'PlanDefinition',plan,'description','Preparation plan')
+    slot('RelatedArtifact',BASE+'PlanDefinition',plan,'relatedArtifact',
+         {'type':'documentation','url':'https://example.org/plan'},['relatedArtifact',0])
+    slot('UsageContext',BASE+'PlanDefinition',plan,'useContext',
+         {'code':{'system':'http://terminology.hl7.org/CodeSystem/usage-context-type','code':'focus'},
+          'valueCodeableConcept':{'text':'Procedure'}},['useContext',0])
+    slot('Duration',BASE+'Encounter',episode['Encounter'],'length',
+         {'value':30,'system':'http://unitsofmeasure.org','code':'min'})
+    slot('positiveInt',BASE+'Appointment',episode['Appointment'],'minutesDuration',30)
+    slot('unsignedInt',BASE+'Appointment',episode['Appointment'],'priority',1)
+    add('episode-provenance',BASE+'Provenance',{**PROV,'target':['EpisodeOfCare/episode','ServiceRequest/order']},
+        preserve=[['target',0,'reference','EpisodeOfCare/episode'],['target',1,'reference','ServiceRequest/order']])
     # Each current primitive/complex slot type, plus a concrete choice and carrier.
     slot('code',AU+'au-core-heartrate',HR,'status','final')
     slot('dateTime',AU+'au-core-heartrate',HR,'effectiveDateTime',TIME)

@@ -1415,11 +1415,78 @@ pub static S277: &[&str] = &[
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-diagnosticreportnote",
     "http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-documentreference",
 ];
-pub static S278: &[&str] = &["Timing", "Period", "dateTime"];
-pub static S279: &[&str] = &["timingTiming", "timingPeriod", "timingDateTime"];
-pub static S280: &[&str] = &["deceasedBoolean", "deceasedDateTime"];
-pub static S281: &[&str] = &["multipleBirthBoolean", "multipleBirthInteger"];
-pub static S282: &[&str] = &[
+pub static S278: &[&str] = &["Reference", "CodeableConcept"];
+pub static S279: &[&str] = &["Timing", "dateTime", "Age", "Period", "Range", "Duration"];
+pub static S280: &[&str] = &["subjectCodeableConcept", "subjectReference"];
+pub static S281: &[&str] =
+    &["timingTiming", "timingDateTime", "timingAge", "timingPeriod", "timingRange", "timingDuration"];
+pub static S282: &[&str] = &["productReference", "productCodeableConcept"];
+pub static S283: &[&str] = &[
+    "http://hl7.org/fhir/StructureDefinition/Practitioner",
+    "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
+    "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
+    "http://hl7.org/fhir/StructureDefinition/Patient",
+    "http://hl7.org/fhir/StructureDefinition/Organization",
+    "http://hl7.org/fhir/StructureDefinition/CareTeam",
+];
+pub static S284: &[&str] = &["string", "Attachment", "Reference"];
+pub static S285: &[&str] = &[
+    "http://hl7.org/fhir/StructureDefinition/Device",
+    "http://hl7.org/fhir/StructureDefinition/Organization",
+    "http://hl7.org/fhir/StructureDefinition/Patient",
+    "http://hl7.org/fhir/StructureDefinition/Practitioner",
+    "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
+    "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
+    "http://hl7.org/fhir/StructureDefinition/Group",
+    "http://hl7.org/fhir/StructureDefinition/CareTeam",
+    "http://hl7.org/fhir/StructureDefinition/HealthcareService",
+];
+pub static S286: &[&str] = &[
+    "http://hl7.org/fhir/StructureDefinition/Device",
+    "http://hl7.org/fhir/StructureDefinition/Organization",
+    "http://hl7.org/fhir/StructureDefinition/Patient",
+    "http://hl7.org/fhir/StructureDefinition/Practitioner",
+    "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
+    "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
+    "http://hl7.org/fhir/StructureDefinition/HealthcareService",
+];
+pub static S287: &[&str] = &["Attachment", "Reference"];
+pub static S288: &[&str] = &[
+    "http://hl7.org/fhir/StructureDefinition/Organization",
+    "http://hl7.org/fhir/StructureDefinition/Patient",
+    "http://hl7.org/fhir/StructureDefinition/Practitioner",
+    "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
+    "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
+];
+pub static S289: &[&str] = &[
+    "http://hl7.org/fhir/StructureDefinition/Consent",
+    "http://hl7.org/fhir/StructureDefinition/DocumentReference",
+    "http://hl7.org/fhir/StructureDefinition/Contract",
+    "http://hl7.org/fhir/StructureDefinition/QuestionnaireResponse",
+];
+pub static S290: &[&str] = &[
+    "http://hl7.org/fhir/StructureDefinition/Device",
+    "http://hl7.org/fhir/StructureDefinition/Group",
+    "http://hl7.org/fhir/StructureDefinition/CareTeam",
+    "http://hl7.org/fhir/StructureDefinition/Organization",
+    "http://hl7.org/fhir/StructureDefinition/Patient",
+    "http://hl7.org/fhir/StructureDefinition/Practitioner",
+    "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
+    "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
+];
+pub static S291: &[&str] = &["sourceAttachment", "sourceReference"];
+pub static S292: &[&str] = &["Timing", "Period", "dateTime"];
+pub static S293: &[&str] = &["timingTiming", "timingPeriod", "timingDateTime"];
+pub static S294: &[&str] = &[
+    "http://hl7.org/fhir/StructureDefinition/Patient",
+    "http://hl7.org/fhir/StructureDefinition/Group",
+    "http://hl7.org/fhir/StructureDefinition/Organization",
+];
+pub static S295: &[&str] = &["deceasedBoolean", "deceasedDateTime"];
+pub static S296: &[&str] = &["multipleBirthBoolean", "multipleBirthInteger"];
+pub static S297: &[&str] = &["dateTime", "Age", "Period", "Duration", "Range", "Timing"];
+pub static S298: &[&str] = &["Quantity", "Range", "CodeableConcept"];
+pub static S299: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Practitioner",
     "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
     "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
@@ -1427,10 +1494,10 @@ pub static S282: &[&str] = &[
     "http://hl7.org/fhir/StructureDefinition/Device",
     "http://hl7.org/fhir/StructureDefinition/Organization",
 ];
-pub static S283: &[&str] = &["occurredPeriod", "occurredDateTime"];
-pub static S284: &[&str] =
+pub static S300: &[&str] = &["occurredPeriod", "occurredDateTime"];
+pub static S301: &[&str] =
     &["boolean", "decimal", "integer", "date", "dateTime", "time", "string", "Coding", "Quantity", "Reference"];
-pub static S285: &[&str] = &[
+pub static S302: &[&str] = &[
     "boolean",
     "decimal",
     "integer",
@@ -1443,4 +1510,23 @@ pub static S285: &[&str] = &[
     "Coding",
     "Quantity",
     "Reference",
+];
+pub static S303: &[&str] = &["quantityQuantity", "quantityRatio", "quantityRange"];
+pub static S304: &[&str] = &["occurrenceDateTime", "occurrencePeriod", "occurrenceTiming"];
+pub static S305: &[&str] = &["asNeededBoolean", "asNeededCodeableConcept"];
+pub static S306: &[&str] = &[
+    "http://hl7.org/fhir/StructureDefinition/Device",
+    "http://hl7.org/fhir/StructureDefinition/Organization",
+    "http://hl7.org/fhir/StructureDefinition/Patient",
+    "http://hl7.org/fhir/StructureDefinition/Practitioner",
+    "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
+    "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
+];
+pub static S307: &[&str] = &[
+    "http://hl7.org/fhir/StructureDefinition/Patient",
+    "http://hl7.org/fhir/StructureDefinition/Practitioner",
+    "http://hl7.org/fhir/StructureDefinition/PractitionerRole",
+    "http://hl7.org/fhir/StructureDefinition/RelatedPerson",
+    "http://hl7.org/fhir/StructureDefinition/Group",
+    "http://hl7.org/fhir/StructureDefinition/Organization",
 ];

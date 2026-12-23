@@ -271,7 +271,7 @@ fhir-pods v2 message.hl7 --timezone +10:00
 
 ## Compiled coverage
 
-The current registry contains **1,154 profile definitions**, including **833
+The current registry contains **1,167 profile definitions**, including **833
 extension definitions**, generated from pinned packages: **AU Core 2.0.0**,
 **US Core 6.1.0**, **IPA 1.1.0**, **IPS 2.0.1**, **AU Patient Summary 1.0.0**,
 **IHE BALP 1.1.4**, **AU Base 6.0.0**, **HL7 extensions for R4 5.3.0**,
@@ -280,7 +280,10 @@ plus the base R4 vital-sign profiles and the base `AuditEvent`, `Provenance`,
 `Patient`, `Observation`, `Condition`, `AllergyIntolerance`,
 `MedicationStatement`, `MedicationRequest`, `Medication`, `Immunization`,
 `Procedure`, `Device`, `DeviceUseStatement`, `Practitioner`, `Organization`,
-`Questionnaire` and `QuestionnaireResponse` definitions as lowerable profiles
+`Questionnaire`, `QuestionnaireResponse`, `EpisodeOfCare`, `CarePlan`,
+`PlanDefinition`, `ActivityDefinition`, `Task`, `Appointment`, `Consent`,
+`Encounter`, `CareTeam`, `Goal`, `Flag`, `Communication` and `ServiceRequest`
+definitions as lowerable profiles
 (the region-neutral vocabulary `export` re-profiles from; a form and its
 answers, the answers held to the form on the way out).
 The type table covers every R4 resource and datatype.

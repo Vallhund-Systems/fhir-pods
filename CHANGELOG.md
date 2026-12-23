@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+**Base R4 episode resources.** A host can lower and lift EpisodeOfCare,
+CarePlan, PlanDefinition, ActivityDefinition, Task, Appointment, Consent,
+Encounter, CareTeam, Goal, Flag, Communication and ServiceRequest. The
+lowering conformance suite covers each with valid and invalid inputs,
+the workflow-episodeOfCare extension on CarePlan and Provenance targets.
+The registry has 1,167 profiles. No ABI change.
+
 ## 0.29.0
 
 **A reference that resolves to nothing is the empty collection, a host

@@ -1,0 +1,71 @@
+//! The same inputs go through validator_cli in conformance/lowering.
+use fhir_pods_core::{json, node::Node, wire, Validator};
+
+const BASE: &str = "http://hl7.org/fhir/StructureDefinition/";
+
+fn episode() -> Vec<(String, Node)> {
+    let data = include_bytes!("../../../conformance/lowering/episode.json");
+    let Node::Object(inputs) = Node::from_value(&json::parse(data).unwrap()) else { panic!() };
+    assert_eq!(inputs.len(), 13);
+    inputs
+}
+
+#[test]
+fn episode_slots_round_trip_and_reject_unknown_status() {
+    let v = Validator::new();
+    for (ty, mut inputs) in episode() {
+        let url = format!("{BASE}{ty}");
+        let result = v.lower(&url, inputs.to_json().as_bytes()).unwrap();
+        assert!(result.validation.is_valid(), "{ty}: {}", wire::report(&result.validation));
+        let lift = v.lift("", result.resource.as_bytes()).unwrap();
+        assert!(lift.validation.is_valid(), "{ty}: {}", wire::report(&lift.validation));
+        assert!(lift.missing.is_empty() && lift.extras.is_empty() && lift.conflicts.is_empty(), "{lift:?}");
+        let again = v.lower(&url, lift.inputs.as_bytes()).unwrap();
+        // Pass-through keys like extension can move ahead of profile slots.
+        let fields = |s: &str| {
+            let Node::Object(pairs) = Node::from_value(&json::parse(s.as_bytes()).unwrap()) else { panic!() };
+            pairs.into_iter().collect::<std::collections::BTreeMap<_, _>>()
+        };
+        assert!(again.validation.is_valid());
+        assert_eq!(fields(&again.resource), fields(&result.resource), "{ty}");
+        let status = if ty == "Goal" { "lifecycleStatus" } else { "status" };
+        *inputs.member_mut(status).unwrap() = Node::Str("invalid-status".into());
+        let bad = v.lower(&url, inputs.to_json().as_bytes()).unwrap();
+        assert!(!bad.validation.is_valid());
+        assert!(
+            bad.validation
+                .report
+                .issues
+                .iter()
+                .any(|i| i.id == "binding.not-member" && i.path == format!("{ty}.{status}")),
+            "{ty}"
+        );
+    }
+}
+
+#[test]
+fn episode_links_check_their_owner_and_resolved_target() {
+    let v = Validator::new();
+    let (ty, mut inputs) = episode().into_iter().find(|(t, _)| t == "CarePlan").unwrap();
+    let extension = inputs.member("extension").unwrap().to_json();
+    let misplaced = format!(r#"{{"status":"active","extension":{extension}}}"#);
+    let result = v.lower(&format!("{BASE}PlanDefinition"), misplaced.as_bytes()).unwrap();
+    assert!(result.validation.report.issues.iter().any(|i| i.id == "extension.context"));
+    let contained = inputs.to_json().replace("EpisodeOfCare/episode", "#episode");
+    for (target, valid) in [
+        (
+            r#"{"resourceType":"EpisodeOfCare","id":"episode","status":"active","patient":{"reference":"Patient/p"}}"#,
+            true,
+        ),
+        (r#"{"resourceType":"Patient","id":"episode"}"#, false),
+    ] {
+        inputs = Node::from_value(&json::parse(contained.as_bytes()).unwrap());
+        inputs.member_or_insert(
+            "contained",
+            Node::Array(vec![Node::from_value(&json::parse(target.as_bytes()).unwrap())]),
+        );
+        let result = v.lower(&format!("{BASE}{ty}"), inputs.to_json().as_bytes()).unwrap();
+        assert_eq!(result.validation.is_valid(), valid, "{}", wire::report(&result.validation));
+        assert_eq!(result.validation.report.issues.iter().any(|i| i.id == "reference.target-type"), !valid);
+    }
+}

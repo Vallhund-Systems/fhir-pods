@@ -45,8 +45,8 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     ],
     references: &[
         ("Provenance.location", &["http://hl7.org/fhir/StructureDefinition/Location"]),
-        ("Provenance.agent.who", super::intern::S282),
-        ("Provenance.agent.onBehalfOf", super::intern::S282),
+        ("Provenance.agent.who", super::intern::S299),
+        ("Provenance.agent.onBehalfOf", super::intern::S299),
     ],
     deferred: &[
     ],
@@ -61,7 +61,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "occurred[x]",
             ty: "choice",
-            choices: super::intern::S283,
+            choices: super::intern::S300,
             min: 0,
             max: Max::Bounded(1),
             must_support: false,
