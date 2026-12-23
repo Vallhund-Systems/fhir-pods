@@ -17,9 +17,13 @@ fn heart_rate(v: &Validator) -> Node {
     parse(&v.lower(&format!("{BASE}heartrate"), br#"{"id":"hr1","status":"final","subject":"Patient/u1","effectiveDateTime":"2026-09-20T08:00:00+10:00","valueQuantity.value":72}"#).unwrap().resource)
 }
 fn inputs(resources: &[Node]) -> Vec<u8> {
-    Node::Object(vec![("resources".into(), Node::Array(resources.to_vec())), ("document".into(), Node::Bool(false))])
-        .to_json()
-        .into_bytes()
+    Node::Object(vec![
+        ("resources".into(), Node::Array(resources.to_vec())),
+        ("document".into(), Node::Bool(false)),
+        ("checkDocumentProfiles".into(), Node::Bool(true)),
+    ])
+    .to_json()
+    .into_bytes()
 }
 fn put(node: &mut Node, key: &str, value: Node) {
     *node.member_or_insert(key, Node::Null) = value;

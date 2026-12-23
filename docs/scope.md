@@ -542,13 +542,23 @@ agrees with the reference validator on every verdict; the two IPS documents
 are invalid on both sides offline, for the pregnancy-profile ambiguity the
 IPS's LOINC sets resolve when loaded.
 
+### Resource and document profile selection
+
+Every region uses the same rule. `"document":false` restricts selection
+to the region's own namespaces. To check additional document entry
+profiles and permit fallback profiles without assembling the document,
+also set `"checkDocumentProfiles":true`. This mode requires no document
+author or date. When assembling a document, entry checks are mandatory.
+Explicit declarations in a resource passed through as given are still
+validated. A missing regional profile does not clear those declarations.
+
 ### US Core records
 
 The US region uses US Core 6.1.0 with IPS 2.0.1. With
 `"document":false`, US export selects only US Core profiles, without
 adding IPS entry profiles or using an IPS fallback. Resources with no
 match still go out as given and their explicit declarations are validated.
-The default or `"document":true` also checks the IPS entry requirements.
+The default, `"document":true`, or `"checkDocumentProfiles":true` also checks IPS entry requirements.
 For laboratory and imaging results in the document, supply
 the actual `Observation.performer` when IPS requires one. Check
 `alsoMissing` and the validation report. A document requires a patient,

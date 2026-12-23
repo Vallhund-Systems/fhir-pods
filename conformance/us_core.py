@@ -127,6 +127,9 @@ def check(url, resource):
                                for cat in resource.get("category", []) for c in cat.get("coding", [])))
     if needs_performer:
         assert exported == resource
+        checked = cli("export", "us", data={"resources": [resource], "document": False,
+                                             "checkDocumentProfiles": True}, status=1)
+        assert not checked["document"] and checked["resources"][0]["alsoMissing"] == ["performer"]
         patient = json.loads((PKG / "example/Patient-example.json").read_text())
         patient["id"] = resource["subject"]["reference"].split("/")[-1]
         record = {"document": True, "resources": [patient, resource],

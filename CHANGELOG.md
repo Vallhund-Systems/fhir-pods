@@ -17,9 +17,14 @@ does not convert units.
 US Core record slots now retain optional top-level data including a
 contained Endpoint's referencing field, Patient.active and deceased[x].
 Export carries category and component code text across reordered slices
-with unique coding matches. US export with
-`document: false` selects US Core alone. Requesting a document (the
-default) still checks IPS entry requirements. Other regions are unchanged.
+with unique coding matches.
+
+**Breaking change to export in every region.** `"document":false` selects
+regional profiles alone. To keep the previous second-profile checks and
+document fallback without assembly, add `"checkDocumentProfiles":true`.
+Assembling a document (the default) always checks its entry profiles.
+US resources with only an IPS match, such as Flag, now pass through with
+a reason when document profiles are disabled.
 
 A host-supplied extension in the top-level array satisfies its required
 URL slice without lowering appending a second, empty extension. The host

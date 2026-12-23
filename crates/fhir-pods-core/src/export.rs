@@ -532,16 +532,14 @@ fn select_for_export(
     region: &Region,
     resource: &Node,
     tx: &dyn TerminologyProvider,
-    wants_document: bool,
+    check_document_profiles: bool,
 ) -> Result<Selection, String> {
     let rt = resource.member("resourceType").and_then(Node::as_str).unwrap_or("");
     let scoped =
         crate::terminology_context::ResourceProvider::new(tx, rt, resource.member("id").and_then(Node::as_str));
     let tx = &scoped as &dyn TerminologyProvider;
     let own = region.candidates(rt);
-    // US Core is also a standalone exchange contract. Only the IPS
-    // document path can select an IPS fallback or add an IPS declaration.
-    let document = if region.name == "us" && !wants_document { Vec::new() } else { region.document_candidates(rt) };
+    let document = if check_document_profiles { region.document_candidates(rt) } else { Vec::new() };
     if own.is_empty() && document.is_empty() {
         return Err(format!("no {} profile for {rt}", region.title));
     }
@@ -708,6 +706,9 @@ pub fn export_with(
     let Some(Value::Array(given)) = member("resources") else { return Err(ExportError::ResourcesNotAnArray) };
 
     let wants_document = !matches!(member("document"), Some(Value::Bool(false)));
+    // Entry checks can be requested independently. A document always
+    // checks its entries, even if checkDocumentProfiles was false.
+    let check_document_profiles = wants_document || matches!(member("checkDocumentProfiles"), Some(Value::Bool(true)));
     // one patient: the record's Patient, and every resource about someone
     let patient_ids: Vec<String> = given
         .iter()
@@ -755,7 +756,7 @@ pub fn export_with(
                 });
                 Ok(())
             };
-        match select_for_export(region, &node, tx, wants_document) {
+        match select_for_export(region, &node, tx, check_document_profiles) {
             Ok(Selection { target, also, mut notes }) => {
                 notes.extend(identity_notes);
                 // the profile was chosen by the resource's own type, so a
