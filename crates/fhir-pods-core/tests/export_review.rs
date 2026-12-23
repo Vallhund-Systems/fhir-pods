@@ -260,5 +260,14 @@ fn us_patient_named_slices_and_unrelated_extensions_are_each_carried_once() {
     );
     let bad = v.lower(url, wrong.as_bytes()).unwrap();
     assert!(!bad.validation.is_valid());
+    assert_eq!(
+        bad.validation.report.issues.iter().filter(|i| i.severity == fhir_pods_core::validate::Severity::Error).count(),
+        1,
+        "{:?}",
+        bad.validation.report
+    );
+    let wrong_result = parse(&bad.resource);
+    let Some(Node::Array(items)) = wrong_result.member("extension") else { panic!() };
+    assert_eq!(items.len(), 4);
     assert!(bad.validation.report.issues.iter().any(|i| i.path == "extension:race" && i.message.contains("fixed")));
 }

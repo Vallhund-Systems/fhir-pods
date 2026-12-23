@@ -190,3 +190,28 @@ fn workflow_extension_contexts_for_episode_resources() {
         assert_eq!(r.report.issues.iter().any(|i| i.id == "extension.context"), !allowed);
     }
 }
+
+#[test]
+fn required_host_extension_uses_the_existing_array_instance() {
+    use fhir_pods_core::compiled::{CompiledProfile, Lowering};
+    let base = fhir_pods_core::resource_profile(&format!("{BASE}EpisodeOfCare")).unwrap();
+    let profile = CompiledProfile {
+        url: "https://example.org/StructureDefinition/tracked-episode",
+        lowering: Box::leak(Box::new(Lowering {
+            fixed: &[("extension:phase.url", "https://example.org/phase")],
+            slices: &[("extension:phase", 1)],
+            slots: base.lowering.slots,
+        })),
+        ..*base
+    };
+    let inputs = json::parse(
+        br#"{"status":"active","patient":"Patient/p","extension":[
+       {"url":"https://example.org/other","valueBoolean":true},
+       {"url":"https://example.org/phase","valueCode":"review"}]}"#,
+    )
+    .unwrap();
+    let result = fhir_pods_core::lower::lower(&profile, &inputs, None).unwrap();
+    let output = Node::from_value(&json::parse(result.resource.as_bytes()).unwrap());
+    assert!(result.validation.is_valid(), "{:?}", result.validation);
+    assert_eq!(output.member("extension"), Node::from_value(&inputs).member("extension"));
+}
