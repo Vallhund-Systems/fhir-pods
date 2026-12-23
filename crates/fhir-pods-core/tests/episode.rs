@@ -215,3 +215,30 @@ fn required_host_extension_uses_the_existing_array_instance() {
     assert!(result.validation.is_valid(), "{:?}", result.validation);
     assert_eq!(output.member("extension"), Node::from_value(&inputs).member("extension"));
 }
+
+#[test]
+fn uncoded_ranges_compare_like_units_and_require_numbers_on_present_bounds() {
+    let v = Validator::new();
+    for (low, high, expected) in [
+        (r#"{"unit":"g","value":1}"#, r#"{"unit":"g","value":2}"#, None),
+        (r#"{"unit":"g","value":2}"#, r#"{"unit":"g","value":1}"#, Some("inv.rng-2")),
+        (r#"{"unit":"g"}"#, r#"{"unit":"g","value":2}"#, Some("inv.rng-2")),
+        (r#"{"unit":"g","value":2}"#, r#"{"unit":"g"}"#, Some("inv.rng-2")),
+        (r#"{"unit":"g","value":1}"#, r#"{"unit":"mg","value":2}"#, Some("not-supported.fhirpath")),
+    ] {
+        let inputs = format!(
+            r#"{{"lifecycleStatus":"active","description":"Goal","subject":"Patient/p","target":[{{"measure":{{"text":"Mass"}},"detailRange":{{"low":{low},"high":{high}}}}}]}}"#
+        );
+        let result = v.lower(&format!("{BASE}Goal"), inputs.as_bytes()).unwrap();
+        assert_eq!(
+            result
+                .validation
+                .report
+                .issues
+                .iter()
+                .find(|i| matches!(i.id, "inv.rng-2" | "not-supported.fhirpath"))
+                .map(|i| i.id),
+            expected
+        );
+    }
+}

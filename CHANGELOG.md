@@ -11,6 +11,7 @@ The registry has 1,167 profiles. No ABI change.
 
 FHIRPath resolves `%ucum` for drt-1, age-1, dis-1 and cnt-3, orders
 decimal fields and compares like-unit range endpoints for rng-2.
+Two present endpoints require numeric values. Equal uncoded units are comparable.
 Different units still yield `not-supported.fhirpath` because the runtime
 does not convert units.
 

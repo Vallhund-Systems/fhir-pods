@@ -47,6 +47,12 @@ def cases():
         target={'measure':{'text':'Mass'},'detailRange':bounds}
         add('episode-range-'+('ordered' if low<high else 'reversed'),BASE+'Goal',
             {**episode['Goal'],'target':[target]},'valid' if low<high else 'invalid',invariant='rng-2')
+    for name,low,high,expected in [('ordered',1,2,'valid'),('reversed',2,1,'invalid'),
+                                    ('low-absent',None,1,'invalid'),('high-absent',1,None,'invalid')]:
+        bounds={k:({'unit':'g'} if n is None else {'value':n,'unit':'g'}) for k,n in [('low',low),('high',high)]}
+        target={'measure':{'text':'Mass'},'detailRange':bounds}
+        add('episode-range-uncoded-'+name,BASE+'Goal',
+            {**episode['Goal'],'target':[target]},expected,invariant='rng-2')
     plan=episode['PlanDefinition']
     slot('ContactDetail',BASE+'PlanDefinition',plan,'contact',{'name':'Scheduling'},['contact',0])
     slot('markdown',BASE+'PlanDefinition',plan,'description','Preparation plan')

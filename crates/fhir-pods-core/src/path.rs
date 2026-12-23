@@ -1122,11 +1122,16 @@ fn decimal_order(a: &str, b: &str) -> Result<core::cmp::Ordering, Unsupported> {
 
 /// Range endpoints are SimpleQuantity. A display unit can vary for the
 /// same code. Never assume a conversion when the codes or systems differ.
-fn quantity_order<D: Document>(a: &D, b: &D) -> Result<core::cmp::Ordering, Unsupported> {
+fn quantity_order<D: Document>(a: &D, b: &D) -> Result<Option<core::cmp::Ordering>, Unsupported> {
     let quantity = |d: &D| matches!(d.fhir_type(), Some("Quantity" | "SimpleQuantity"));
-    if !quantity(a)
-        || !quantity(b)
-        || a.scalars("$this.system") != b.scalars("$this.system")
+    if !quantity(a) || !quantity(b) {
+        return Err(Unsupported);
+    }
+    let (low, high) = (a.child_instances("value"), b.child_instances("value"));
+    if low.is_empty() || high.is_empty() {
+        return Ok(None);
+    }
+    if a.scalars("$this.system") != b.scalars("$this.system")
         || a.scalars("$this.code") != b.scalars("$this.code")
         || (a.scalars("$this.code").is_empty() && a.scalars("$this.unit") != b.scalars("$this.unit"))
         || !a.child_instances("comparator").is_empty()
@@ -1134,9 +1139,8 @@ fn quantity_order<D: Document>(a: &D, b: &D) -> Result<core::cmp::Ordering, Unsu
     {
         return Err(Unsupported);
     }
-    let (a, b) = (a.child_instances("value"), b.child_instances("value"));
-    let ([x], [y]) = (a.as_slice(), b.as_slice()) else { return Err(Unsupported) };
-    decimal_order(x.as_number().ok_or(Unsupported)?, y.as_number().ok_or(Unsupported)?)
+    let ([x], [y]) = (low.as_slice(), high.as_slice()) else { return Err(Unsupported) };
+    decimal_order(x.as_number().ok_or(Unsupported)?, y.as_number().ok_or(Unsupported)?).map(Some)
 }
 
 /// Numeric ordering includes decimal fields (age-1, tim-4, tim-5) and
@@ -1159,7 +1163,12 @@ fn compare<D: Document>(op: Op, a: &Item<D>, b: &Item<D>) -> Result<Option<bool>
         }
         (Item::Node(x), Item::Node(y)) => match (x.as_number(), y.as_number()) {
             (Some(x), Some(y)) => decimal_order(x, y)?,
-            _ => quantity_order(x, y)?,
+            // With two present Range endpoints the reference validator
+            // fails rng-2 if either lacks a number. Do not infer a zero.
+            _ => match quantity_order(x, y)? {
+                Some(order) => order,
+                None => return Ok(Some(false)),
+            },
         },
         _ => return Err(Unsupported),
     };

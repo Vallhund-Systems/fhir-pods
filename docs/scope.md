@@ -1036,3 +1036,15 @@ The oracle runs once per corpus in one JVM; its full output (all severities)
 lands in `conformance/corpus/_oracle.bundle.json` for inspection — and is
 what `python3 conformance/reasons.py` reads, no JVM, to put every error
 side by side (evidence in `conformance/corpus-reasons/evidence.json`).
+
+### Range endpoint comparison
+
+For `rng-2` an omitted bound is allowed. If both endpoints are present
+they need numeric values for the order check. The lowering lane checks
+ordered, reversed and missing-value examples with identical uncoded
+units against validator_cli 6.10.4. Different units without codes
+(for example g and mg) or only one supplied unit produce an internal
+null dereference in that validator and a failed invariant. The pod
+reports `not-supported.fhirpath` for these cases. Display strings alone
+cannot establish a conversion. Different coded units also require a
+conversion engine. No conversion is guessed.
