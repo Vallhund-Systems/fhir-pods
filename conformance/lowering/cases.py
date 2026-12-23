@@ -34,6 +34,19 @@ def cases():
         add('episode-'+resource,BASE+resource,inputs,preserve=[[key,inputs[key]]])
         add('episode-invalid-'+resource,BASE+resource,{**inputs,key:'invalid-status'},'invalid',
             issue={'path':resource+'.'+key,'code':'code-invalid'})
+    for ty, rule, unit in [('Age','age-1','a'), ('Duration','drt-1','min'),
+                           ('Count','cnt-3','1'), ('Distance','dis-1','m')]:
+        for valid,system in [(True,'http://unitsofmeasure.org'), (False,'https://example.org/units')]:
+            item={'type':{'text':'Measure'},'value'+ty:{'value':1,'system':system,'code':unit}}
+            add('episode-'+rule+('-valid' if valid else '-invalid'),BASE+'Task',
+                {**episode['Task'],'input':[item]},'valid' if valid else 'invalid',
+                invariant=rule)
+    for low,high in [(1.25,2.5),(2.5,1.25)]:
+        bounds={key:{'system':'http://unitsofmeasure.org','code':'kg','value':value}
+                for key,value in [('low',low),('high',high)]}
+        target={'measure':{'text':'Mass'},'detailRange':bounds}
+        add('episode-range-'+('ordered' if low<high else 'reversed'),BASE+'Goal',
+            {**episode['Goal'],'target':[target]},'valid' if low<high else 'invalid',invariant='rng-2')
     plan=episode['PlanDefinition']
     slot('ContactDetail',BASE+'PlanDefinition',plan,'contact',{'name':'Scheduling'},['contact',0])
     slot('markdown',BASE+'PlanDefinition',plan,'description','Preparation plan')
@@ -126,6 +139,12 @@ def inspect(case,result):
     actual='error' if 'error' in result else 'valid' if result['validation']['valid'] else 'invalid'
     if actual!=case['expect']:failures.append('verdict: expected '+case['expect']+', got '+actual)
     if 'error_text' in case and result.get('error')!=case['error_text']:failures.append('wrong operation error')
+    if 'invariant' in case:
+        issues=result['validation']['issues']
+        if any(i['id']=='not-supported.fhirpath' for i in issues):
+            failures.append('invariant skipped')
+        if (actual=='invalid') != any(i['id']=='inv.'+case['invariant'] for i in issues):
+            failures.append('wrong invariant verdict')
     if 'issue' in case:
         wanted=case['issue']
         if not any(i.get('path')==wanted['path'] and i.get('code')==wanted['code'] and i.get('severity') in ['error','fatal'] and wanted.get('message_contains','') in i.get('message','') for i in result.get('validation',{}).get('issues',[])):

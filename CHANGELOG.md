@@ -9,6 +9,11 @@ lowering conformance suite covers each with valid and invalid inputs,
 the workflow-episodeOfCare extension on CarePlan and Provenance targets.
 The registry has 1,167 profiles. No ABI change.
 
+FHIRPath resolves `%ucum` for drt-1, age-1, dis-1 and cnt-3, orders
+decimal fields and compares like-unit range endpoints for rng-2.
+Different units still yield `not-supported.fhirpath` because the runtime
+does not convert units.
+
 ## 0.29.0
 
 **A reference that resolves to nothing is the empty collection, a host

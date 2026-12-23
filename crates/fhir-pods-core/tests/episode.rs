@@ -69,3 +69,38 @@ fn episode_links_check_their_owner_and_resolved_target() {
         assert_eq!(result.validation.report.issues.iter().any(|i| i.id == "reference.target-type"), !valid);
     }
 }
+
+#[test]
+fn episode_datatypes_evaluate_or_name_an_unavailable_conversion() {
+    let v = Validator::new();
+    for (ty, key, code) in
+        [("Age", "age-1", "a"), ("Duration", "drt-1", "min"), ("Count", "cnt-3", "1"), ("Distance", "dis-1", "m")]
+    {
+        for (system, valid) in [("http://unitsofmeasure.org", true), ("https://example.org/units", false)] {
+            let inputs = format!(
+                r#"{{"status":"requested","intent":"order","input":[{{"type":{{"text":"Measure"}},"value{ty}":{{"value":1,"system":"{system}","code":"{code}"}}}}]}}"#
+            );
+            let r = v.lower(&format!("{BASE}Task"), inputs.as_bytes()).unwrap().validation;
+            assert_eq!(r.is_valid(), valid, "{}", wire::report(&r));
+            assert_eq!(r.report.issues.iter().any(|i| i.id == format!("inv.{key}")), !valid);
+            assert!(!r.report.issues.iter().any(|i| i.id == "not-supported.fhirpath"));
+        }
+    }
+    for (low, high, unit, expected) in [
+        ("1.25", "1.250", "kg", None),
+        ("-10", "-2.3", "kg", None),
+        ("1.2500000000000001", "1.25", "kg", Some("inv.rng-2")),
+        ("1", "1000", "g", Some("not-supported.fhirpath")),
+    ] {
+        let inputs = format!(
+            r#"{{"lifecycleStatus":"active","description":"Recovery","subject":"Patient/p","target":[{{"measure":{{"text":"Mass"}},"detailRange":{{"low":{{"value":{low},"system":"http://unitsofmeasure.org","code":"kg"}},"high":{{"value":{high},"system":"http://unitsofmeasure.org","code":"{unit}"}}}}}}]}}"#
+        );
+        let r = v.lower(&format!("{BASE}Goal"), inputs.as_bytes()).unwrap().validation;
+        assert_eq!(
+            r.report.issues.iter().find(|i| matches!(i.id, "inv.rng-2" | "not-supported.fhirpath")).map(|i| i.id),
+            expected,
+            "{}",
+            wire::report(&r)
+        );
+    }
+}

@@ -6,7 +6,7 @@
 //! `and` / `or` / `xor` / `implies`, `=` / `!=`, `<` `<=` `>` `>=` (integers,
 //! strings, dates as instants), `+` `-` `*` `div` `mod`, `|`, `in` /
 //! `contains`, `is` / `as` / `ofType` against the element's FHIR type, string
-//! and conversion functions, `matches` on a linear-time regex, `%resource`,
+//! and conversion functions, `matches` on a linear-time regex, `%resource`, `%ucum`,
 //! string / integer / boolean literals, `$this`. Anything else fails to parse
 //! or evaluates as [`Unsupported`] and the invariant is skipped — never
 //! guessed. Three-valued logic per the spec: an empty result is "unknown", and
@@ -1091,13 +1091,62 @@ fn arith(op: Op, x: i64, y: i64) -> Result<Option<i64>, Unsupported> {
     r.map(Some).ok_or(Unsupported)
 }
 
-/// `<` `<=` `>` `>=`: integers numerically; dates / times temporally
-/// (empty when precisions or timezone presence differ); other text by
-/// code point. Mixed kinds are outside the core.
+/// Order JSON numbers without rounding through a float or allocating a
+/// string as long as an exponent. Compare the decimal position, then the
+/// significant digits. The JSON adapter already checked the number syntax.
+fn decimal_order(a: &str, b: &str) -> Result<core::cmp::Ordering, Unsupported> {
+    fn parts(s: &str) -> Result<(bool, i64, String), Unsupported> {
+        let mantissa = s.strip_prefix('-').unwrap_or(s);
+        let (mantissa, exponent) = match mantissa.split_once(['e', 'E']) {
+            Some((m, e)) => (m, parse_int(e).ok_or(Unsupported)?),
+            None => (mantissa, 0),
+        };
+        let point = mantissa.find('.').unwrap_or(mantissa.len());
+        let digits = mantissa.replace('.', "");
+        let significant = digits.trim_start_matches('0');
+        if significant.is_empty() {
+            return Ok((false, i64::MIN, String::new()));
+        }
+        let places = point as i64 - (digits.len() - significant.len()) as i64;
+        Ok((
+            s.starts_with('-'),
+            exponent.checked_add(places).ok_or(Unsupported)?,
+            significant.trim_end_matches('0').into(),
+        ))
+    }
+    let (na, pa, da) = parts(a)?;
+    let (nb, pb, db) = parts(b)?;
+    let magnitude = pa.cmp(&pb).then_with(|| da.cmp(&db));
+    Ok(nb.cmp(&na).then(if na { magnitude.reverse() } else { magnitude }))
+}
+
+/// Range endpoints are SimpleQuantity. A display unit can vary for the
+/// same code. Never assume a conversion when the codes or systems differ.
+fn quantity_order<D: Document>(a: &D, b: &D) -> Result<core::cmp::Ordering, Unsupported> {
+    let quantity = |d: &D| matches!(d.fhir_type(), Some("Quantity" | "SimpleQuantity"));
+    if !quantity(a)
+        || !quantity(b)
+        || a.scalars("$this.system") != b.scalars("$this.system")
+        || a.scalars("$this.code") != b.scalars("$this.code")
+        || (a.scalars("$this.code").is_empty() && a.scalars("$this.unit") != b.scalars("$this.unit"))
+        || !a.child_instances("comparator").is_empty()
+        || !b.child_instances("comparator").is_empty()
+    {
+        return Err(Unsupported);
+    }
+    let (a, b) = (a.child_instances("value"), b.child_instances("value"));
+    let ([x], [y]) = (a.as_slice(), b.as_slice()) else { return Err(Unsupported) };
+    decimal_order(x.as_number().ok_or(Unsupported)?, y.as_number().ok_or(Unsupported)?)
+}
+
+/// Numeric ordering includes decimal fields (age-1, tim-4, tim-5) and
+/// same-unit quantities (rng-2). Temporal values can be incomparable.
 fn compare<D: Document>(op: Op, a: &Item<D>, b: &Item<D>) -> Result<Option<bool>, Unsupported> {
-    let ord = match (num_of(a)?, num_of(b)?) {
-        (Some(x), Some(y)) => x.cmp(&y),
-        (None, None) if is_text(a) && is_text(b) => {
+    let ord = match (a, b) {
+        (Item::Int(x), Item::Int(y)) => x.cmp(y),
+        (Item::Node(x), Item::Int(y)) => decimal_order(x.as_number().ok_or(Unsupported)?, &format!("{y}"))?,
+        (Item::Int(x), Item::Node(y)) => decimal_order(&format!("{x}"), y.as_number().ok_or(Unsupported)?)?,
+        _ if is_text(a) && is_text(b) => {
             let (x, y) = (text_of(a)?, text_of(b)?);
             match (temporal::parse(&x), temporal::parse(&y)) {
                 (Some(tx), Some(ty)) => match temporal::compare(&tx, &ty) {
@@ -1108,6 +1157,10 @@ fn compare<D: Document>(op: Op, a: &Item<D>, b: &Item<D>) -> Result<Option<bool>
                 _ => x.cmp(&y),
             }
         }
+        (Item::Node(x), Item::Node(y)) => match (x.as_number(), y.as_number()) {
+            (Some(x), Some(y)) => decimal_order(x, y)?,
+            _ => quantity_order(x, y)?,
+        },
         _ => return Err(Unsupported),
     };
     Ok(Some(match op {
@@ -1153,6 +1206,7 @@ fn eval<D: Document>(e: &Expr, ctx: &Item<D>, env: &Env<'_, D>) -> Result<Vec<It
         Expr::This | Expr::ThisVar => vec![ctx.clone()],
         Expr::Var(name) => match (name.as_str(), env.root) {
             ("resource", Some(root)) => vec![root.clone()],
+            ("ucum", _) => vec![Item::Str("http://unitsofmeasure.org".into())],
             _ => return Err(Unsupported),
         },
         Expr::Is(operand, ty) => {
