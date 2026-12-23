@@ -42,6 +42,11 @@ whole extension arrays.
 The US lane compares exported content against all 176 inputs, including
 Observation coding displays and Coverage class text.
 
+Required US Core birth sex and OMB race and ethnicity category
+bindings now check local membership from five reviewed expansions in
+US Core's pinned VSAC dependency. Unknown codes are errors. The scope
+documents the stricter offline OMB verdicts and content sources.
+
 ## 0.29.0
 
 **A reference that resolves to nothing is the empty collection, a host

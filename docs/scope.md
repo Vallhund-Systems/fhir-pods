@@ -588,9 +588,28 @@ repetitions of one slot together, so interleaved slices can change order.
 | `extension:genderIdentity` | valueCodeableConcept |
 
 The published examples exercise all six. Each is independent of the
-others and of administrative gender. Load licensed expansions
-to resolve required bindings such as birth sex and OMB race category.
-Inspect `binding.unknown` and `must-support` separately from the verdict.
+others and of administrative gender. US Core 6.1.0 supplies the
+`birthsex`, `omb-race-category` and `omb-ethnicity-category` ValueSet
+definitions. Each imports two lists from its pinned dependency
+`us.nlm.vsac#0.11.0`. The generator reads only the five referenced
+expansions (one is shared) from that cache. It checks the system, canonical
+and completeness before bundling membership without displays. The three
+bindings reject unknown codes. With `-tx n/a`, validator_cli 6.10.4
+rejected birth sex `X` but accepted `bogus` in the two OMB Codings.
+The pod enforces those two required sets locally with the system supplied.
+Detailed race, detailed ethnicity and other external sets still need
+the host's terminology where unavailable. Inspect `binding.unknown` and
+`must-support` separately from the verdict.
+
+The sources are [HL7 AdministrativeGender](https://terminology.hl7.org/en/CodeSystem-v3-AdministrativeGender.html)
+and [NullFlavor](https://terminology.hl7.org/en/CodeSystem-v3-NullFlavor.html)
+under the HL7 terminology CC0 designation, and the US Centers for
+Disease Control and Prevention, National Center for Health Statistics,
+[CDC Race and Ethnicity](https://terminology.hl7.org/6.2.0/CodeSystem-CDCREC.html)
+under the [federal agency's public domain and attribution terms](https://www.cdc.gov/other/agencymaterials.html).
+This use does not imply endorsement. The three sets do not confer
+redistribution rights for the wider VSAC collection. The generator
+does not scan that collection for other bindings.
 
 US Core resource profiles other than Observation accept optional unsliced
 top-level slots alongside their required and must-support inputs, including
