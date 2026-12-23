@@ -13,7 +13,9 @@ The lane reads all 174 US Core 6.1.0 declared example/profile pairs.
 Two more inputs cover the profiles without direct examples, PractitionerRole
 and generic Vital Signs. Each is validated, lifted and lowered. A separate
 export of the original checks declared US selection and verifies that no
-paths remain in export extras. The 27 laboratory or imaging examples
+paths remain in export extras. Compare supplied fields with the exported
+content, allowing the terminology provider to fill missing displays and
+sliced arrays to change order. The 27 laboratory or imaging examples
 missing a performer must pass resource-only export unchanged and report
 the missing performer when an IPS document is requested. All 352 emitted resources must validate locally and
 in the release oracle. For the 18 examples of CarePlan, CareTeam, Goal,

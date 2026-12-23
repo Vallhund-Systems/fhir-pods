@@ -30,6 +30,11 @@ the six from other extensions and keeps repeated tribal affiliations and
 gender identities. Lower supplies each slice URL and accepts existing
 whole extension arrays.
 
+US export retains supplied Observation coding displays and Coverage
+class text on uniquely matched codings, including when the terminology
+provider has no display. The US lane compares exported content against
+all 176 inputs.
+
 ## 0.29.0
 
 **A reference that resolves to nothing is the empty collection, a host

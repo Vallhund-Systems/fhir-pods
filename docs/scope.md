@@ -584,7 +584,13 @@ US Core resource profiles other than Observation accept optional unsliced
 top-level slots alongside their required and must-support inputs, including
 `Patient.active`, `Patient.deceased[x]`, `Organization.endpoint`,
 `Procedure.basedOn` and `ServiceRequest.performer`. Observation retains
-its profile-specific slots. Keep the original or use export to carry
+its profile-specific slots. US export also checks for omitted
+`Observation.code.coding.display`, `component.code.coding.display`,
+`component.code.text`, `category.text` and `Coverage.class.type.text`.
+When the coding uniquely identifies each side, it restores missing labels
+from the input, including primitive extension carriers. Unmatched or
+conflicting labels in rebuilt arrays can appear in `extras`. Keep the
+original or use export to carry
 fields outside those slots. The [US lane](../conformance/us_core.py)
 tests declared selection, slot round trips and the two validators. It
 does not assert automatic selection for every sibling, document validity,

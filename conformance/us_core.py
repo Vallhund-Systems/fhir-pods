@@ -71,6 +71,33 @@ def demographics(url, patient, inputs):
         cli("validate", data=bad["resource"], status=1)
 
 
+def same_content(source, output, field=""):
+    """Match each object including all supplied displays and text.
+    Lowering may add Coding.display and reorder sliced arrays.
+    """
+    if isinstance(source, dict):
+        if not isinstance(output, dict):
+            return False
+        allowed = {"display"} if "code" in source and "system" in source else set()
+        return (not (output.keys() - source.keys() - allowed) and
+                all(k in output and same_content(v, output[k], k) for k, v in source.items()))
+    if isinstance(source, list):
+        if not isinstance(output, list) or len(source) != len(output):
+            return False
+        if field not in {"coding", "category", "component", "class"}:
+            return all(same_content(a, b) for a, b in zip(source, output))
+        remaining = list(output)
+        for item in source:
+            for i, candidate in enumerate(remaining):
+                if same_content(item, candidate):
+                    remaining.pop(i)
+                    break
+            else:
+                return False
+        return True
+    return type(source) is type(output) and source == output
+
+
 def check(url, resource):
     cli("validate", data=resource)
     lifted = cli("lift", url, data=resource)
@@ -90,6 +117,7 @@ def check(url, resource):
         return item
 
     exported = export(resource)["resource"]
+    assert same_content(resource, exported), resource.get("id")
     # The same result must still report the missing performer when
     # requesting an IPS. Inspect the resource verdict independently of
     # offline document issues such as ambiguous pregnancy slices.
@@ -98,6 +126,7 @@ def check(url, resource):
                        and any(c.get("code") in ("laboratory", "imaging")
                                for cat in resource.get("category", []) for c in cat.get("coding", [])))
     if needs_performer:
+        assert exported == resource
         patient = json.loads((PKG / "example/Patient-example.json").read_text())
         patient["id"] = resource["subject"]["reference"].split("/")[-1]
         record = {"document": True, "resources": [patient, resource],
