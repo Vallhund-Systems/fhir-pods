@@ -25,6 +25,11 @@ A host-supplied extension in the top-level array satisfies its required
 URL slice without lowering appending a second, empty extension. The host
 episode lane checks a required coded extension on all thirteen types.
 
+US Core Patient advertises six demographic Extension slots. Lift separates
+the six from other extensions and keeps repeated tribal affiliations and
+gender identities. Lower supplies each slice URL and accepts existing
+whole extension arrays.
+
 ## 0.29.0
 
 **A reference that resolves to nothing is the empty collection, a host

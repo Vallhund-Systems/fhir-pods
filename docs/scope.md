@@ -558,9 +558,25 @@ Lower a Patient against the base or US Core Patient profile. For US Core
 supply at least one identifier with an absolute system and a value, a
 name with family or given (or its data-absent-reason per us-core-6), and
 administrative gender. Supply a stable resource id for references.
-Use the whole `extension` array for race, ethnicity, tribal affiliation,
-birth sex, sex and gender identity. Keep their distinct URLs and nested
-values. The published examples exercise all six. Load licensed expansions
+The US Core Patient slots expose the six demographic slices. Each
+accepts an Extension object. Lower supplies its fixed URL and rejects a
+conflicting URL. The two repeating slots also accept arrays. Lift returns
+the whole object including the URL, arrays for repeating slots and any
+unclaimed extensions under `extension`. The original whole-array input
+remains supported. Use one input per intended instance. Lift groups
+repetitions of one slot together, so interleaved slices can change order.
+
+| Slot | Value inside the Extension |
+| --- | --- |
+| `extension:race` | Nested `extension` array including `{"url":"text","valueString":"…"}`, optionally ombCategory and detailed Codings |
+| `extension:ethnicity` | Its own nested text, optional ombCategory and detailed Codings |
+| `extension:tribalAffiliation` | Nested tribalAffiliation with valueCodeableConcept, optional isEnrolled with valueBoolean |
+| `extension:birthsex` | valueCode |
+| `extension:sex` | valueCode |
+| `extension:genderIdentity` | valueCodeableConcept |
+
+The published examples exercise all six. Each is independent of the
+others and of administrative gender. Load licensed expansions
 to resolve required bindings such as birth sex and OMB race category.
 Inspect `binding.unknown` and `must-support` separately from the verdict.
 

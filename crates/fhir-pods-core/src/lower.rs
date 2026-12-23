@@ -492,7 +492,28 @@ pub fn lower_with(
             Some((p, l)) => (Some(p), l),
             None => (None, target.key),
         };
-        if leaf.contains(':') {
+        if target.ty == "Extension" && target.key.starts_with("extension:") {
+            // A whole Extension slot can repeat. Give each instance its
+            // own fixed URL, then append through the ordinary array path.
+            let fixed = l.fixed.iter().find(|(p, _)| p.strip_suffix(".url") == Some(target.key));
+            if let (Some((_, url)), Node::Array(items)) = (fixed, &mut node) {
+                for item in items {
+                    if !matches!(item, Node::Object(_)) {
+                        issues.push(Severity::Error, IssueType::Value, key, "expected an extension object".into());
+                        continue;
+                    }
+                    let supplied = item.member_or_insert("url", Node::Str((*url).into()));
+                    if supplied.as_str() != Some(*url) {
+                        issues.push(
+                            Severity::Error,
+                            IssueType::Value,
+                            key,
+                            alloc::format!("'{key}.url' is fixed to '{url}' by the profile"),
+                        );
+                    }
+                }
+            }
+        } else if leaf.contains(':') {
             // a slice given as a whole (`identifier:ihi`): merge into that
             // slice's instance, so the profile's fixed leaves join it
             let instance = place(&mut root, target.key, profile.resource_type, &mut instances);

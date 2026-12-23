@@ -42,6 +42,35 @@ def examples():
     return by_profile
 
 
+def demographics(url, patient, inputs):
+    slots = {s["path"]: s for s in cli("slots", url)["slots"]}
+    names = {"race", "ethnicity", "tribalAffiliation", "birthsex", "sex", "genderIdentity"}
+    paths = {"extension:" + name for name in names}
+    assert set(k for k in inputs if k.startswith("extension:")) == paths
+    assert "extension" not in inputs
+    bare = {k: v for k, v in inputs.items() if k not in paths}
+    assert "extension" not in cli("lower", url, data=bare)["resource"]
+    for key in sorted(paths):
+        slot = slots[key]
+        assert slot["type"] == "Extension" and slot["min"] == 0
+        repeating = key in ("extension:tribalAffiliation", "extension:genderIdentity")
+        assert slot["max"] == (None if repeating else 1)
+        canonical = slot["fixed"][0]["value"]
+        original = next(e for e in patient["extension"] if e["url"] == canonical)
+        value = {k: v for k, v in original.items() if k != "url"}
+        data = dict(bare, **{key: [value, value] if repeating else value})
+        one = cli("lower", url, data=data)["resource"]
+        assert one["extension"] == [original] * (2 if repeating else 1)
+        cli("validate", data=one)
+        again = cli("lift", url, data=one)["inputs"]
+        assert again[key] == ([original, original] if repeating else original)
+        exported = cli("export", "us", data={"resources": [one], "document": False})
+        assert exported["resources"][0]["resource"]["extension"] == one["extension"]
+        bad = cli("lower", url, data=dict(bare, **{key: {"valueBoolean": True}}), status=1)
+        assert not bad["validation"]["valid"]
+        cli("validate", data=bad["resource"], status=1)
+
+
 def check(url, resource):
     cli("validate", data=resource)
     lifted = cli("lift", url, data=resource)
@@ -93,6 +122,7 @@ def check(url, resource):
         assert exported["extension"] == resource["extension"]
         assert exported["identifier"] == resource["identifier"]
         if resource["id"] == "example":
+            demographics(url, resource, lifted["inputs"])
             summary = cli("export", "us", data={"resources": [resource], "author": "Patient/example",
                                                  "date": "2026-12-23T12:00:00Z"})["document"]
             assert summary["kind"] == "ips" and not summary["omitted"]

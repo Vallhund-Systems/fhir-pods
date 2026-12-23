@@ -224,3 +224,33 @@ fn us_patient_demographics_survive_base_and_regional_slots() {
     assert!(!result.is_valid());
     assert!(result.report.issues.iter().any(|i| i.path.contains("extension:text")));
 }
+
+#[test]
+fn us_patient_named_slices_and_unrelated_extensions_are_each_carried_once() {
+    let v = Validator::new();
+    let url = "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient";
+    let input = r#"{"identifier":[{"system":"https://example.org/id","value":"a"}],
+      "name":[{"family":"Example"}],"gender":"unknown",
+      "extension":[{"url":"https://example.org/extra","valueString":"additional"}],
+      "extension:genderIdentity":[{"valueCodeableConcept":{"text":"first"}},{"valueCodeableConcept":{"text":"second"}}],
+      "extension:race":{"extension":[{"url":"text","valueString":"Reported race"}]}}"#;
+    let result = v.lower(url, input.as_bytes()).unwrap();
+    assert!(result.validation.is_valid(), "{:?}", result.validation);
+    let lift = v.lift(url, result.resource.as_bytes()).unwrap();
+    assert!(lift.extras.is_empty());
+    let slots = parse(&lift.inputs);
+    assert!(slots.member("extension:race").is_some());
+    assert!(slots.member("extension:sex").is_none());
+    assert!(slots.member("extension:birthsex").is_none());
+    let again = v.lower(url, lift.inputs.as_bytes()).unwrap();
+    assert_eq!(result.resource, again.resource);
+    let exported = v.export("us", &inputs(&[parse(&result.resource)])).unwrap();
+    assert_eq!(parse(&exported.resources[0].resource).member("extension"), parse(&result.resource).member("extension"));
+    let wrong = input.replace(
+        r#""extension:race":{"extension""#,
+        r#""extension:race":{"url":"https://example.org/extra","extension""#,
+    );
+    let bad = v.lower(url, wrong.as_bytes()).unwrap();
+    assert!(!bad.validation.is_valid());
+    assert!(bad.validation.report.issues.iter().any(|i| i.path == "extension:race" && i.message.contains("fixed")));
+}

@@ -19,7 +19,9 @@ the missing performer when an IPS document is requested. All 352 emitted resourc
 in the release oracle. For the 18 examples of CarePlan, CareTeam, Goal,
 Encounter, ServiceRequest, Procedure and Patient, the lane also compares
 the same export via base slots, without a regional declaration. It checks
-the Patient example inside an IPS document locally. Derived files stay
+the Patient example inside an IPS document locally. Each of its six
+demographic extension slots is also exercised separately for lowering,
+validation, lifting and export, including negative inputs and repetitions. Derived files stay
 under `target/us-core`.
 
 ## Host episode definitions

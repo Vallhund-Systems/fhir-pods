@@ -61,6 +61,8 @@ def cases():
     slot('unsignedInt',BASE+'Appointment',episode['Appointment'],'priority',1)
     add('episode-provenance',BASE+'Provenance',{**PROV,'target':['EpisodeOfCare/episode','ServiceRequest/order']},
         preserve=[['target',0,'reference','EpisodeOfCare/episode'],['target',1,'reference','ServiceRequest/order']])
+    slot('Extension',US+'us-core-patient',PT,'extension:race',
+         {'extension':[{'url':'text','valueString':'Reported race'}]},['extension',0])
     # Each current primitive/complex slot type, plus a concrete choice and carrier.
     slot('code',AU+'au-core-heartrate',HR,'status','final')
     slot('dateTime',AU+'au-core-heartrate',HR,'effectiveDateTime',TIME)

@@ -655,6 +655,13 @@ def lowering_of(sd, load=None):
         if e.get("max") == "0":
             continue
         types = [t.get("code") for t in e.get("type", []) if t.get("code")]
+        # US Core Patient advertises each demographic slice as a whole
+        # Extension. Its fixed URL, name and cardinality come from the IG.
+        if (sd.get("url") == "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
+                and path == "Patient.extension" and e.get("sliceName") and types == ["Extension"]):
+            add_slot(lp, "Extension", (), e.get("min", 0),
+                     None if e["max"] == "*" else int(e["max"]), bool(e.get("mustSupport")))
+            continue
         if not types or types[0] in ("Element", "Extension"):
             continue
         parts = lp.split(".")

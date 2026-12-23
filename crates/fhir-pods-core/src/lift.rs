@@ -17,7 +17,7 @@
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
-use crate::compiled::{CompiledProfile, Discriminator, Slice};
+use crate::compiled::{CompiledProfile, Discriminator, Max, Slice};
 use crate::document::{Document, Parsed, TreeDoc};
 use crate::json::Value;
 use crate::node::Node;
@@ -256,7 +256,41 @@ pub fn lift_with(
     let mut covered: Vec<String> = Vec::new(); // unlabelled paths a slot, a fixed leaf or a pass-through covers
     let mut missing: Vec<&'static str> = Vec::new();
 
+    // Split whole extension slots out of the pass-through array once.
+    // Keep other extensions and every repetition, even on invalid input.
+    let extensions: Vec<_> = profile
+        .lowering
+        .slots
+        .iter()
+        .filter_map(|slot| {
+            if slot.ty != "Extension" {
+                return None;
+            }
+            let label = slot.path.strip_prefix("extension:")?;
+            Some((slot, find_slice(profile, "extension", label)?))
+        })
+        .collect();
     for key in PASS_THROUGH {
+        if *key == "extension" && !extensions.is_empty() {
+            let mut groups: Vec<(&str, Vec<Node>)> = Vec::new();
+            for item in doc.child_instances("extension") {
+                let path =
+                    extensions.iter().find(|(_, s)| in_slice(s, &item, tx)).map_or("extension", |(slot, _)| slot.path);
+                let value = Node::from_value(item.value());
+                if let Some((_, items)) = groups.iter_mut().find(|(k, _)| *k == path) {
+                    items.push(value);
+                } else {
+                    groups.push((path, alloc::vec![value]));
+                }
+            }
+            for (path, mut items) in groups {
+                let single = extensions.iter().any(|(slot, _)| slot.path == path && slot.max == Max::Bounded(1));
+                let value = if single && items.len() == 1 { items.remove(0) } else { Node::Array(items) };
+                inputs.push((path.into(), value));
+            }
+            covered.push(String::from(*key));
+            continue;
+        }
         if let Some(v) = extract(doc, profile, key, &[], tx) {
             inputs.push((String::from(*key), v));
         }
@@ -300,6 +334,9 @@ pub fn lift_with(
         covered.push(plain);
     }
     for slot in profile.lowering.slots {
+        if extensions.iter().any(|(s, _)| s.path == slot.path) {
+            continue;
+        }
         let keys: Vec<String> = if slot.ty == "choice" {
             let prefix = slot.path.rsplit_once('.').map(|(p, _)| alloc::format!("{p}.")).unwrap_or_default();
             slot.choices.iter().map(|c| alloc::format!("{prefix}{c}")).collect()
@@ -436,6 +473,9 @@ pub fn lift_with(
     // no slice claims and no unlabelled slot takes: the profile's content
     // covers the element's paths, not this instance
     for element in fixed_or_sliced_arrays(profile) {
+        if PASS_THROUGH.contains(&element.as_str()) {
+            continue;
+        }
         let unlabelled_slot =
             profile.lowering.slots.iter().any(|s| unlabelled(s.path) == element && !s.path.contains(':'));
         if unlabelled_slot {
