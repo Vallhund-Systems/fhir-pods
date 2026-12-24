@@ -57,10 +57,13 @@ the source in the generated comment and is optional.
    canonical. On the resource, slice `extension` by value on `url`, using
    the extension profile under the slice's `type.profile`. Set the slice
    minimum to one when required. Send the complete `extension` array
-   including URL and valueCoding. The compiler chooses resource slots
-   from required, must-support and invariant-reached fields. Inspect the
-   compiled slots before mapping optional inputs. Use must-support only
-   for actual support obligations.
+   including URL and valueCoding, or provide the named slot alone.
+   For example, `"extension:phase":{"valueCoding":{"system":"https://fhir.example.net/CodeSystem/phase","code":"review"}}`
+   uses the URL fixed by the phase slice. Lift returns that object
+   including its URL under `extension:phase` and any unrelated entries
+   under `extension`. A missing required slice appears in `missing`.
+   Inspect the compiled slots before mapping optional inputs. Use
+   must-support only for actual support obligations.
 3. Provide the terminology separately. A complete CodeSystem describes
    the local concepts. A ValueSet must name the allowed members. For a
    whole-system include, pass both JSON files to the table compiler with

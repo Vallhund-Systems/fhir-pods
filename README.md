@@ -211,7 +211,14 @@ local coding beside LOINC's) and verified with the rest; what cannot be
 (beneath a repeating element the profile rebuilt) is `extras`, named. A
 record that contradicts what the profile fixes (a pressure in kPa where
 the profile fixes mm[Hg]) is not re-profiled: it goes out as given with
-the contradiction in `note`.
+the contradiction in `note`. Export expects FHIR JSON. A malformed date,
+a string in place of a Reference or a wrong JSON type leaves the resource
+as given with its validation errors. Shorthand values belong in `lower`.
+
+**Lift input changes across guides.** A named top-level extension slice
+with a fixed URL now appears under `extension:<sliceName>`. Read the
+remaining entries from `extension`. Lower still accepts the whole array.
+Inspect `slots` for the profile's optional record fields and cardinalities.
 
 **Breaking change for resources-only callers in every region.** With
 `"document":false` only the region's own profiles participate. To retain

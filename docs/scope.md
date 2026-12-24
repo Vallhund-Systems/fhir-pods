@@ -508,24 +508,33 @@ through. The rules are structural and closed, so a host can predict them:
   not derive from (the IPS's Condition beside US Core's), that profile is
   declared alongside and verified: `also`, `alsoMissing`.
 
-The re-profiling is `lift` through the target then `lower`, then what no
-slot took carried back: the profile's fixed content is the profile's, the
-record's slots are the record's, `id` and `meta` (all but `profile`) are
-carried so references and security labels survive. A required slot the
-record lacks is `missing`; content no slot takes is carried as given where
-the profile's shape allows — a top-level member, an item of a repeating
-element no slice claims (`component[2]`, `code.coding[1]`), a leaf under
-single-valued parents (`code.text`) — and listed as `carried`; the same rule applies to each individual array item. Lift uses the
-profile's labelled path for text and coding data beside fixed codings.
-A concept's `coding` array can include supplied displays, primitive
-carriers and local codings. Lower matches each fixed system and code
-to the supplied instance, regardless of its position. A whole sibling
-such as `category[1]` cannot hide the first category's text. An uncovered
-leaf such as `component.interpretation` can remain in `extras`. Nothing is invented, and nothing is replaced: a record value
-at a leaf the profile fixes that disagrees with it (`conflicts` from
-`lift`: a kPa pressure where the profile fixes mm[Hg]) stops the
-re-profiling — the resource goes out as given with the contradiction in
-`note`. Only a single-valued place or a slice's own instance can conflict;
+Export checks the supplied FHIR JSON before using slot conversions.
+A malformed primitive or a structural error such as a string in a
+Reference field leaves the resource as given, with validation errors.
+A host can use shorthand values in `lower` when building a resource.
+
+Export lifts through the target and lowers the resulting slots. It
+preserves `id` and the contents of `meta` other than `profile`. A required
+slot the record lacks appears in `missing`. Lift tracks each instance
+separately, including optional fixed codings and the labels on direct
+Coding elements such as AuditEvent.type. Lower matches fixed system
+and code pairs to the supplied coding, regardless of array position.
+
+Export restores content outside the slots where the output shape
+allows, listing it in `carried`. Examples include a top-level member,
+an entire unclaimed item (`component[2]`, `code.coding[1]`) and a leaf
+under a single-valued parent (`code.text`). A second laboratory
+category can therefore survive even when its discriminator is deferred.
+The first category's own text remains independent of the second.
+
+Content with no unambiguous destination stays in `extras`. A path
+such as `component.interpretation` names an uncovered field. Nested
+array items include parent indexes, for example `name[1].given[0]`.
+A source index cannot identify the destination in a reordered array.
+A record value that disagrees with a fixed leaf (a pressure in kPa
+where the profile fixes mm[Hg]) appears in `conflicts` on lift. Export
+returns the original resource with the contradiction in `note`.
+Only a single-valued place or a slice's own instance can conflict;
 a pattern on a repeating element (`code.coding` must contain SNOMED's) is
 one instance's, which lowering adds. `notes` carry what else the host
 should know: a declared profile the region does not have (not applied), a
@@ -611,10 +620,18 @@ This use does not imply endorsement. The three sets do not confer
 redistribution rights for the wider VSAC collection. The generator
 does not scan that collection for other bindings.
 
-US Core resource profiles other than Observation accept optional unsliced
+Across guides, named top-level Extension slices with fixed URLs have
+whole-object slots. A required slice missing from the supplied array
+appears in `missing`. Supply an object or a list of objects for repeated
+slices. Lower checks any supplied URL and fills an omitted one. Invalid
+input never causes lower to append a second URL-only extension.
+
+Resource profiles other than Observation accept optional unsliced
 top-level slots alongside their required and must-support inputs, including
 `Patient.active`, `Patient.deceased[x]`, `Organization.endpoint`,
-`Procedure.basedOn` and `ServiceRequest.performer`. Observation retains
+`Procedure.basedOn` and `ServiceRequest.performer`. An array whose slices are
+all optional can also have a whole slot, as in NZ Patient.identifier.
+Observation retains
 its profile-specific slots. The shared lift rules above cover
 Observation display and category text and Coverage class type text.
 Keep the original or use export to carry fields outside those slots. The [US lane](../conformance/us_core.py)

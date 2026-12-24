@@ -15,11 +15,22 @@ Two present endpoints require numeric values. Equal uncoded units are comparable
 Different units still yield `not-supported.fhirpath` because the runtime
 does not convert units.
 
-US Core record slots now retain optional top-level data including a
-contained Endpoint's referencing field, Patient.active and deceased[x].
-Lift and lower preserve supplied text, displays, primitive extensions
-and local codings beside profile-fixed codings across regions. A whole
-unclaimed sibling no longer hides uncovered parts of other slices.
+Export now keeps malformed FHIR input as given and reports its errors.
+A string supplied for a Reference or a boolean, or an invalid date,
+can no longer become valid through slot conversion or deletion.
+
+**Lift input changes across guides.** Named top-level extension slices
+with a fixed URL now lift into their own slots. Read other extensions
+from `extension`. Lower still accepts the original array. Optional
+record slots include Patient.active, deceased[x], Organization.endpoint
+and all repetitions of NZ Patient identifiers. Observation retains
+its specialised measurement slots.
+
+Lift tracks individual instances. Direct fixed Coding displays and
+optional pattern codings such as AU smoking status survive re-lowering.
+An unclaimed sibling such as a second AU laboratory category appears
+in `extras` and export restores it where the array can be identified.
+Nested array items include their parent indexes.
 The initial cross-region review counted 55 outputs with duplicate
 extensions removed and 163 with category or component code text retained.
 An extension on an absent primitive such as AU Patient `_birthDate`
