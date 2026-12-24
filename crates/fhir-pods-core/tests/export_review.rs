@@ -629,3 +629,29 @@ fn fixed_direct_codings_retain_labels_on_the_matching_audit_entity() {
         assert!(actual.contains(entity), "{entity:?} absent from {actual:?}");
     }
 }
+
+#[test]
+fn missing_required_pattern_gets_its_own_coding_beside_the_supplied_slice() {
+    let v = Validator::new();
+    let url = "http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-smokingstatus";
+    let src = r#"{"resourceType":"Observation","status":"final",
+      "subject":{"reference":"Patient/p"},"effectiveDateTime":"2020-01-01",
+      "category":[{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"social-history"}]}],
+      "code":{"coding":[{"system":"http://loinc.org","code":"72166-2","display":"Host label"}]},
+      "valueCodeableConcept":{"coding":[{"system":"http://snomed.info/sct","code":"77176002"}]}}"#;
+    let l = v.lift(url, src.as_bytes()).unwrap();
+    let r = v.lower(url, l.inputs.as_bytes()).unwrap();
+    let e = v.export("au", format!(r#"{{"resources":[{src}],"document":false}}"#).as_bytes()).unwrap();
+    let x = &e.resources[0];
+    assert_eq!(x.profile.unwrap().url, url);
+    for (out, verdict) in [(&r.resource, &r.validation), (&x.resource, &x.validation)] {
+        assert!(verdict.is_valid(), "{verdict:?}");
+        assert_eq!(out.matches("1747861000168109").count(), 1);
+        assert_eq!(out.matches("72166-2").count(), 1);
+        let result = parse(out);
+        let Some(Node::Array(items)) = result.member("code").unwrap().member("coding") else { panic!() };
+        assert_eq!(items.len(), 2);
+        assert!(items.iter().any(|item| item.member("code").and_then(Node::as_str) == Some("72166-2")
+            && item.member("display").and_then(Node::as_str) == Some("Host label")));
+    }
+}

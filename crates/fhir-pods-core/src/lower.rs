@@ -637,11 +637,22 @@ pub fn lower_with(
         let Some(concept) = key.strip_suffix(".coding") else { continue };
         for (coding, system, code) in fixed_codings(profile, concept) {
             let holder = place(&mut root, concept, profile.resource_type, &mut instances);
-            let Some(Node::Array(items)) = holder.member("coding") else { continue };
-            if let Some(i) = items.iter().position(|item| identifies(item, system, code)) {
-                let key = if coding.ends_with(".coding") { alloc::format!("{coding}:") } else { coding.into() };
-                instances.push((key, i));
-            }
+            let Some(Node::Array(items)) = holder.member_mut("coding") else { continue };
+            let plain = coding.ends_with(".coding");
+            let index = items.iter().position(|item| identifies(item, system, code));
+            let i = match index {
+                Some(i) => i,
+                // An unlabelled pattern requires a matching instance, not
+                // a specific position. Reserve a new one instead of binding
+                // its leaves to the first unrelated coding in the array.
+                None if plain && active(coding) => {
+                    items.push(Node::Object(Vec::new()));
+                    items.len() - 1
+                }
+                None => continue,
+            };
+            let key = if plain { alloc::format!("{coding}:") } else { coding.into() };
+            instances.push((key, i));
         }
     }
 
