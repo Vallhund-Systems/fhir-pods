@@ -163,6 +163,20 @@ pub struct Lowering {
     pub slots: &'static [Slot],
 }
 
+impl Lowering {
+    /// A named, top-level Extension slot owns its entire subtree on
+    /// lift. Its child keys remain alternative inputs for lowering.
+    pub(crate) fn extension_slots(&self) -> impl Iterator<Item = (&'static Slot, &'static str)> + '_ {
+        self.slots.iter().filter_map(|slot| {
+            if slot.ty != "Extension" || !slot.path.starts_with("extension:") || slot.path.contains('.') {
+                return None;
+            }
+            let (_, url) = self.fixed.iter().find(|(p, _)| p.strip_suffix(".url") == Some(slot.path))?;
+            Some((slot, *url))
+        })
+    }
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub struct CompiledProfile {
     pub url: &'static str,

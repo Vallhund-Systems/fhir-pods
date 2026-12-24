@@ -290,20 +290,11 @@ pub fn lift_with(
 
     // Split whole extension slots out of the pass-through array once.
     // Keep other extensions and every repetition, even on invalid input.
-    let extensions: Vec<_> = profile
-        .lowering
-        .slots
-        .iter()
-        .filter_map(|slot| {
-            if slot.ty != "Extension" {
-                return None;
-            }
-            slot.path.strip_prefix("extension:")?;
-            let (_, url) =
-                profile.lowering.fixed.iter().find(|(path, _)| path.strip_suffix(".url") == Some(slot.path))?;
-            Some((slot, *url))
-        })
-        .collect();
+    let extensions: Vec<_> = profile.lowering.extension_slots().collect();
+    let in_whole_extension = |path: &str| {
+        let root = path.split('.').next().unwrap_or(path);
+        extensions.iter().any(|(s, _)| s.path == root)
+    };
     for key in PASS_THROUGH {
         if *key == "extension" && !extensions.is_empty() {
             let mut groups: Vec<(&str, Vec<Node>)> = Vec::new();
@@ -364,7 +355,9 @@ pub fn lift_with(
         gate
     };
     for slot in profile.lowering.slots {
-        if extensions.iter().any(|(s, _)| s.path == slot.path) {
+        // The whole object already includes every nested value. Child
+        // constraints are validated on the instance, not separate inputs.
+        if in_whole_extension(slot.path) {
             continue;
         }
         let keys: Vec<String> = if slot.ty == "choice" {
@@ -451,6 +444,9 @@ pub fn lift_with(
     let mut concepts = Vec::new();
     let mut concept_codings = Vec::new();
     for &(path, _) in profile.lowering.fixed {
+        if in_whole_extension(path) {
+            continue;
+        }
         let Some(parent) = path.strip_suffix(".code") else { continue };
         if crate::lower::direct_coding(profile, parent) {
             let Some((nodes, array)) = select(doc, profile, parent, &[], tx) else { continue };
@@ -550,6 +546,9 @@ pub fn lift_with(
     // slot input opens that gate (`action` of an audit record): lifted as
     // itself, so lowering the inputs opens the gate again
     for (path, value) in profile.lowering.fixed {
+        if in_whole_extension(path) {
+            continue;
+        }
         let Some(gate) = gate_of(path) else { continue };
         // a gate with slots of its own (an NPI identifier's value) is opened by
         // those; only a gate holding nothing but fixed leaves needs the leaf
@@ -574,6 +573,9 @@ pub fn lift_with(
     let mut conflicts = Vec::new();
     let mut fixed = Vec::new();
     for &(path, expected) in profile.lowering.fixed {
+        if in_whole_extension(path) {
+            continue;
+        }
         let active = gate_of(path).is_none_or(|gate| {
             inputs.iter().any(|(k, _)| k == gate || k.strip_prefix(gate).is_some_and(|r| r.starts_with('.')))
         });

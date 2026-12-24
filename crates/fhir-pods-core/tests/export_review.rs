@@ -671,3 +671,106 @@ fn unlabelled_repeating_coding_claims_only_the_pattern_instance() {
     let Some(Node::Array(items)) = out.member("subtype") else { panic!() };
     assert_eq!(items, &[parse(r#"{"system":"urn:ihe:event-type-code","code":"ITI-71","display":"Host label"}"#)]);
 }
+
+const UK: &str = "https://fhir.hl7.org.uk/StructureDefinition/UKCore-";
+
+#[test]
+fn uk_patient_accepts_child_inputs_but_lifts_each_extension_only_once() {
+    let v = Validator::new();
+    let url = format!("{UK}Patient");
+    let profile = fhir_pods_core::resource_profile(&url).unwrap();
+    for key in ["extension:birthPlace", "extension:birthPlace.valueAddress"] {
+        assert!(profile.lowering.slots.iter().any(|s| s.path == key));
+    }
+    let r = v
+        .lower(&url, br#"{"name":[{"family":"Example"}],"extension:birthPlace.valueAddress":{"city":"Leeds"}}"#)
+        .unwrap();
+    assert!(r.validation.is_valid(), "{:?}", r.validation);
+    let expected = parse(
+        r#"[{"valueAddress":{"city":"Leeds"},"url":"http://hl7.org/fhir/StructureDefinition/patient-birthPlace"}]"#,
+    );
+    assert_eq!(parse(&r.resource).member("extension"), Some(&expected));
+    let l = v.lift(&url, r.resource.as_bytes()).unwrap();
+    let inputs = parse(&l.inputs);
+    assert!(inputs.member("extension:birthPlace").is_some());
+    assert!(inputs.member("extension:birthPlace.valueAddress").is_none());
+    assert!(l.extras.is_empty() && l.missing.is_empty(), "{l:?}");
+    let again = v.lower(&url, l.inputs.as_bytes()).unwrap();
+    assert!(again.validation.is_valid());
+    assert_eq!(parse(&again.resource).member("extension"), Some(&expected));
+}
+
+#[test]
+fn uk_mixed_child_and_whole_extension_forms_are_rejected_without_duplication() {
+    let v = Validator::new();
+    for keys in [
+        r#""extension:birthPlace":{"valueAddress":{"city":"Leeds"}},"extension:birthPlace.valueAddress":{"city":"York"}"#,
+        r#""extension:birthPlace.valueAddress":{"city":"York"},"extension:birthPlace":{"valueAddress":{"city":"Leeds"}}"#,
+    ] {
+        let r = v.lower(&format!("{UK}Patient"), format!("{{{keys}}}").as_bytes()).unwrap();
+        assert!(!r.validation.is_valid());
+        assert_eq!(r.validation.report.issues.iter().filter(|i| i.id == "lower.input").count(), 1);
+        assert_eq!(r.resource.matches("patient-birthPlace").count(), 1);
+        assert!(r.resource.contains("Leeds"));
+    }
+}
+
+#[test]
+fn uk_nested_extensions_round_trip_through_whole_slots_without_rebuilding_children() {
+    let v = Validator::new();
+    for (kind, slice, fields, subfields) in [
+        (
+            "FamilyMemberHistory",
+            "participantR5",
+            r#""status":"completed","patient":{"reference":"Patient/p"},"relationship":{"text":"Parent"}"#,
+            r#""extension:participantR5.extension:actor.valueReference":"Practitioner/a""#,
+        ),
+        (
+            "Observation",
+            "triggeredByR5",
+            r#""status":"final","subject":{"reference":"Patient/p"},"code":{"text":"Result"}"#,
+            r#""extension:triggeredByR5.extension:observation.valueReference":"Observation/a","extension:triggeredByR5.extension:type.valueCode":"reflex""#,
+        ),
+    ] {
+        let url = format!("{UK}{kind}");
+        let r = v.lower(&url, format!("{{{fields},{subfields}}}").as_bytes()).unwrap();
+        assert!(r.validation.is_valid(), "{kind}: {} {:?}", r.resource, r.validation);
+        let l = v.lift(&url, r.resource.as_bytes()).unwrap();
+        let key = format!("extension:{slice}");
+        assert!(parse(&l.inputs).member(&key).is_some());
+        assert!(!l.inputs.contains(&format!("{key}.")));
+        assert!(l.missing.is_empty() && l.extras.is_empty(), "{l:?}");
+        let again = v.lower(&url, l.inputs.as_bytes()).unwrap();
+        let e = v.export("uk", format!(r#"{{"document":false,"resources":[{}]}}"#, r.resource).as_bytes()).unwrap();
+        let x = &e.resources[0];
+        assert_eq!(x.profile.unwrap().url, url);
+        assert!(x.missing.is_empty() && x.extras.is_empty());
+        assert!(again.validation.is_valid() && x.validation.is_valid());
+        for out in [&again.resource, &x.resource] {
+            assert_eq!(parse(out).member("extension"), parse(&r.resource).member("extension"));
+        }
+    }
+}
+
+#[test]
+fn uk_whole_extension_still_validates_required_children() {
+    let v = Validator::new();
+    let url = format!("{UK}FamilyMemberHistory");
+    let r = v
+        .lower(
+            &url,
+            br#"{"status":"completed","patient":"Patient/p","relationship":"Parent",
+      "extension:participantR5":[{"extension":[{"url":"function","valueCodeableConcept":{"text":"Participant"}}]}]}"#,
+        )
+        .unwrap();
+    assert!(!r.validation.is_valid());
+    assert!(!r.resource.contains(r#""url":"actor""#));
+    let l = v.lift(&url, r.resource.as_bytes()).unwrap();
+    assert!(l
+        .validation
+        .report
+        .issues
+        .iter()
+        .any(|i| i.id == "structure.required" && i.path.ends_with("extension:actor")));
+    assert!(!l.missing.iter().any(|p| p.starts_with("extension:participantR5.")));
+}

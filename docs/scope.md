@@ -626,6 +626,15 @@ appears in `missing`. Supply an object or a list of objects for repeated
 slices. Lower checks any supplied URL and fills an omitted one. Invalid
 input never causes lower to append a second URL-only extension.
 
+A profile can also expose children of the same slice. For UK Core
+Patient, either supply `extension:birthPlace` as a whole Extension or
+`extension:birthPlace.valueAddress` as an Address. Giving both keys
+produces a `lower.input` error. Lift emits the whole Extension once.
+For nested extensions such as UK Core FamilyMemberHistory participant,
+validation checks the required actor inside each supplied object.
+Only a missing required top-level slot appears in `missing` for that
+extension.
+
 Resource profiles other than Observation accept optional unsliced
 top-level slots alongside their required and must-support inputs, including
 `Patient.active`, `Patient.deceased[x]`, `Organization.endpoint`,

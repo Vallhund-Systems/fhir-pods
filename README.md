@@ -218,7 +218,8 @@ as given with its validation errors. Shorthand values belong in `lower`.
 **Lift input changes across guides.** A named top-level extension slice
 with a fixed URL now appears under `extension:<sliceName>`. Read the
 remaining entries from `extension`. Lower still accepts the whole array.
-Inspect `slots` for the profile's optional record fields and cardinalities.
+Where `slots` also lists child keys, choose either the named whole object
+or its child keys for that slice. Lift returns only the whole object.
 
 **Breaking change for resources-only callers in every region.** With
 `"document":false` only the region's own profiles participate. To retain

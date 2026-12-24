@@ -653,6 +653,8 @@ def lowering_of(sd, load=None):
         # A resource's named top-level extension slice has a whole
         # Extension input when the profile supplies its URL. This includes
         # required slices, before the ordinary fixed-child suppression.
+        # Descendant slots remain valid alternative inputs for lower.
+        # Lift returns the whole object once, including its descendants.
         if (sd.get("kind") == "resource" and path == sd["type"] + ".extension"
                 and e.get("sliceName") and types == ["Extension"]
                 and any(fp == lp + ".url" for fp, _ in fixed)):

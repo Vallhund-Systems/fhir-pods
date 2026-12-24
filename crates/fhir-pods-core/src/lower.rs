@@ -426,28 +426,7 @@ pub fn lower_with(
     ]);
     let mut instances: Vec<(String, usize)> = Vec::new();
 
-    // Which slices are live: the required ones, and any optional one an input reaches into.
-    let key_reaches = |slice: &str| {
-        members
-            .iter()
-            .any(|(k, _)| k.as_ref() == slice || (k.starts_with(slice) && k.as_bytes().get(slice.len()) == Some(&b'.')))
-    };
-    let active = |path: &str| -> bool {
-        let mut prefix = String::new();
-        for seg in path.split('.') {
-            if !prefix.is_empty() {
-                prefix.push('.');
-            }
-            prefix.push_str(seg);
-            if let Some((_, min)) = l.slices.iter().find(|(p, _)| *p == prefix) {
-                if *min == 0 && !key_reaches(&prefix) {
-                    return false;
-                }
-            }
-        }
-        true
-    };
-
+    let extensions: Vec<_> = l.extension_slots().collect();
     // 1. the host's inputs
     for (key, value) in members {
         // `meta` is the record's, all but its `profile` (the profile's):
@@ -475,6 +454,17 @@ pub fn lower_with(
             );
             continue;
         };
+        if let Some((slice, _)) = target.key.split_once('.') {
+            if extensions.iter().any(|(s, _)| s.path == slice) && members.iter().any(|(k, _)| k == slice) {
+                issues.push(
+                    Severity::Error,
+                    IssueType::Structure,
+                    key,
+                    alloc::format!("'{slice}' expects either a whole extension or child inputs, not both"),
+                );
+                continue;
+            }
+        }
         let repeats = base_repeats(profile.resource_type, target.key);
         let node = match (repeats, value) {
             (true, Value::Array(xs)) => {
@@ -544,7 +534,7 @@ pub fn lower_with(
         if target.ty == "Extension" && target.key.starts_with("extension:") {
             // A whole Extension slot can repeat. Give each instance its
             // own fixed URL, then append through the ordinary array path.
-            let fixed = l.fixed.iter().find(|(p, _)| p.strip_suffix(".url") == Some(target.key));
+            let fixed = extensions.iter().find(|(s, _)| s.path == target.key);
             if let (Some((_, url)), Node::Array(items)) = (fixed, &mut node) {
                 if items.is_empty() {
                     continue;
@@ -614,6 +604,41 @@ pub fn lower_with(
         }
     }
 
+    // Only child inputs create labelled instances through place().
+    // Snapshot this before binding pass-through arrays. For a complete,
+    // absent or rejected whole slot, none of its fixed descendants
+    // should construct another extension, even a required nested slice.
+    let whole: Vec<_> = extensions
+        .iter()
+        .filter_map(|(s, _)| (!instances.iter().any(|(k, _)| k == s.path)).then_some(s.path))
+        .collect();
+    let in_whole_extension = |path: &str| whole.contains(&path.split('.').next().unwrap_or(path));
+
+    // Which slices are live: the required ones, and any optional one an input reaches into.
+    let key_reaches = |slice: &str| {
+        members
+            .iter()
+            .any(|(k, _)| k.as_ref() == slice || (k.starts_with(slice) && k.as_bytes().get(slice.len()) == Some(&b'.')))
+    };
+    let active = |path: &str| -> bool {
+        if in_whole_extension(path) {
+            return false;
+        }
+        let mut prefix = String::new();
+        for seg in path.split('.') {
+            if !prefix.is_empty() {
+                prefix.push('.');
+            }
+            prefix.push_str(seg);
+            if let Some((_, min)) = l.slices.iter().find(|(p, _)| *p == prefix) {
+                if *min == 0 && !key_reaches(&prefix) {
+                    return false;
+                }
+            }
+        }
+        true
+    };
+
     // A required URL slice can already be present in the host's whole
     // extension array. Bind its labelled path before placing fixed leaves
     // so we do not append a second, value-less extension. Keep duplicates
@@ -635,6 +660,9 @@ pub fn lower_with(
     // to that same instance, leaving other codings and host labels intact.
     for (key, _) in members {
         let Some(concept) = key.strip_suffix(".coding") else { continue };
+        if in_whole_extension(concept) {
+            continue;
+        }
         for (coding, system, code) in fixed_codings(profile, concept) {
             let holder = place(&mut root, concept, profile.resource_type, &mut instances);
             let Some(Node::Array(items)) = holder.member_mut("coding") else { continue };
@@ -659,14 +687,7 @@ pub fn lower_with(
     // 2. the profile's fixed leaves, where their slice is live; a host value
     //    that disagrees with a fixed value is an error, not overwritten
     for (path, value) in l.fixed {
-        // Only supplied whole extensions get a URL, during input
-        // handling above. Never create a URL-only object after rejection
-        // or in place of an absent required slice.
-        if !active(path)
-            || path.strip_suffix(".url").is_some_and(|parent| {
-                parent.starts_with("extension:") && l.slots.iter().any(|s| s.path == parent && s.ty == "Extension")
-            })
-        {
+        if !active(path) {
             continue;
         }
         let (parent, leaf) = path.rsplit_once('.').unwrap_or(("", path));
