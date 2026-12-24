@@ -930,6 +930,12 @@ fn carry_back(given: &Node, out: &mut Node, extras: &[String]) -> (Vec<String>, 
     for path in extras {
         // `component[2]`: an unclaimed item of a repeating element
         if let Some((element, idx)) = path.rsplit_once('[').and_then(|(e, i)| i.strip_suffix(']').map(|i| (e, i))) {
+            // A rebuilt parent array can be reordered. A source
+            // index is a location for reporting, never an output key.
+            if element.contains('[') {
+                left.push(path.clone());
+                continue;
+            }
             let Ok(i) = idx.parse::<usize>() else {
                 left.push(path.clone());
                 continue;

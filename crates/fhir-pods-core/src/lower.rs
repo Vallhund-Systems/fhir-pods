@@ -116,6 +116,11 @@ fn find_slot<'p>(profile: &'p CompiledProfile, key: &'p str) -> Option<Target<'p
             }
         }
     }
+    // A fixed Coding outside a CodeableConcept (AuditEvent.type,
+    // entity:patient.role, ...) may have additional host properties.
+    if direct_coding(profile, key) {
+        return Some(Target { key, ty: "Coding" });
+    }
     // a fixed leaf the profile gates behind an optional element (`action`
     // patterned but 0..1): giving it is how a host reaches the gate — the
     // value must then agree, which step 2 checks
@@ -123,6 +128,12 @@ fn find_slot<'p>(profile: &'p CompiledProfile, key: &'p str) -> Option<Target<'p
         return leaf_type(profile.resource_type, key).map(|ty| Target { key, ty });
     }
     None
+}
+
+pub(crate) fn direct_coding(profile: &CompiledProfile, path: &str) -> bool {
+    path.rsplit('.').next().is_some_and(|seg| unlabelled(seg) != "coding")
+        && profile.lowering.fixed.iter().any(|(p, _)| p.strip_suffix(".code") == Some(path))
+        && leaf_type(profile.resource_type, path) == Some("Coding")
 }
 
 /// Coding paths and their required identities under this exact labelled

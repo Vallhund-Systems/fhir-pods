@@ -540,3 +540,92 @@ fn optional_identifier_slice_keeps_the_official_identifier_and_all_repetitions()
         }
     }
 }
+
+#[test]
+fn optional_fixed_coding_survives_lift_and_document_profile_checks() {
+    let url = "http://hl7.org.au/fhir/core/StructureDefinition/au-core-smokingstatus";
+    let v = Validator::new();
+    let src = format!(
+        r#"{{"resourceType":"Observation","meta":{{"profile":["{url}"]}},
+      "status":"final","subject":{{"reference":"Patient/p"}},"effectiveDateTime":"2020-01-01",
+      "category":[{{"coding":[{{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"social-history"}}]}}],
+      "code":{{"coding":[{{"system":"http://snomed.info/sct","code":"1747861000168109"}},{{"system":"http://loinc.org","code":"72166-2"}}]}},
+      "valueCodeableConcept":{{"coding":[{{"system":"http://snomed.info/sct","code":"77176002"}}]}}}}"#
+    );
+    let l = v.lift(url, src.as_bytes()).unwrap();
+    let r = v.lower(url, l.inputs.as_bytes()).unwrap();
+    assert_eq!(r.resource.matches("72166-2").count(), 1);
+    for check in [false, true] {
+        let e = v
+            .export(
+                "au",
+                format!(r#"{{"resources":[{src}],"document":false,"checkDocumentProfiles":{check}}}"#).as_bytes(),
+            )
+            .unwrap();
+        let x = &e.resources[0];
+        assert_eq!(x.profile.unwrap().url, url);
+        assert_eq!(x.also.is_some(), check);
+        assert!(x.validation.is_valid(), "{:?}", x.validation);
+        assert_eq!(x.resource.matches("72166-2").count(), 1);
+    }
+}
+
+#[test]
+fn a_deferred_slice_cannot_claim_or_hide_an_extra_lab_category() {
+    let url = "http://hl7.org.au/fhir/core/StructureDefinition/au-core-diagnosticresult-path";
+    let src = format!(
+        r#"{{"resourceType":"Observation","meta":{{"profile":["{url}"]}},
+      "status":"final","code":{{"coding":[{{"system":"http://loinc.org","code":"14646-4"}}]}},
+      "category":[{{"coding":[{{"system":"http://terminology.hl7.org/CodeSystem/observation-category","code":"laboratory"}}]}},
+      {{"coding":[{{"system":"http://terminology.hl7.org/CodeSystem/v2-0074","code":"CH"}}],"text":"Chemistry"}}]}}"#
+    );
+    let v = Validator::new();
+    let l = v.lift(url, src.as_bytes()).unwrap();
+    assert_eq!(l.extras, ["category[1]"]);
+    let e = v.export("au", format!(r#"{{"resources":[{src}],"document":false}}"#).as_bytes()).unwrap();
+    let x = &e.resources[0];
+    assert_eq!(x.profile.unwrap().url, url);
+    assert_eq!(x.carried, ["category[1]"]);
+    assert!(x.extras.is_empty());
+    let a = parse(&x.resource);
+    let b = parse(&src);
+    let (Some(Node::Array(actual)), Some(Node::Array(expected))) = (a.member("category"), b.member("category")) else {
+        panic!()
+    };
+    assert_eq!(actual.len(), 2);
+    assert_eq!(actual[1], expected[1]);
+}
+
+#[test]
+fn fixed_direct_codings_retain_labels_on_the_matching_audit_entity() {
+    let v = Validator::new();
+    let url = "https://profiles.ihe.net/ITI/BALP/StructureDefinition/IHE.BasicAudit.PatientCreate";
+    let a=v.audit("patient-create",br#"{"recorded":"2026-09-16T10:00:00Z","client":{"who":"Device/app-7","network":"10.0.0.7"},"server":{"who":{"display":"fhir.example.org"},"network":"https://fhir.example.org/r4"},"source":{"observer":"Device/audit"},"data":"Observation/hr1","patient":"Patient/p1"}"#).unwrap();
+    let mut src = parse(&a.resource);
+    put(src.member_mut("type").unwrap(), "display", Node::Str("Host type".into()));
+    let Some(Node::Array(sub)) = src.member_mut("subtype") else { panic!() };
+    put(&mut sub[0], "display", Node::Str("Host subtype".into()));
+    let Some(Node::Array(entities)) = src.member_mut("entity") else { panic!() };
+    for x in entities {
+        let reference = x.member("what").unwrap().member("reference").unwrap().as_str().unwrap().to_owned();
+        put(x.member_mut("type").unwrap(), "display", Node::Str(reference.clone()));
+        if reference == "Patient/p1" {
+            put(x.member_mut("role").unwrap(), "display", Node::Str("Host role".into()));
+        }
+    }
+    let l = v.lift(url, src.to_json().as_bytes()).unwrap();
+    assert!(l.extras.is_empty(), "{l:?}");
+    let r = v.lower(url, l.inputs.as_bytes()).unwrap();
+    assert!(r.validation.is_valid(), "{:?}", r.validation);
+    let out = parse(&r.resource);
+    for key in ["type", "subtype"] {
+        assert_eq!(out.member(key), src.member(key), "{key}");
+    }
+    // Slice order can change. Check that each display follows its entity.
+    let Some(Node::Array(actual)) = out.member("entity") else { panic!() };
+    let Some(Node::Array(expected)) = src.member("entity") else { panic!() };
+    assert_eq!(actual.len(), expected.len());
+    for entity in expected {
+        assert!(actual.contains(entity), "{entity:?} absent from {actual:?}");
+    }
+}
