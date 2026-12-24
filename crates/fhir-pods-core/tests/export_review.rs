@@ -412,3 +412,34 @@ fn primitive_extension_only_input_does_not_create_a_second_logical_field() {
     assert!(out.member("birthDate").is_none());
     assert_eq!(out.member("_birthDate"), p.member("_birthDate"));
 }
+
+#[test]
+fn export_does_not_reinterpret_malformed_fhir_as_slot_shorthand() {
+    let v = Validator::new();
+    for region in ["us", "au", "ips", "uk", "ca", "nz"] {
+        for (fields, rule, count) in [
+            (
+                r#""active":"yes","managingOrganization":"Organization/x","deceasedBoolean":"no","maritalStatus":"M","multipleBirthInteger":"2""#,
+                "structure.json-type",
+                5,
+            ),
+            (r#""birthDate":"not-a-date""#, "value.invalid", 1),
+            (r#""managingOrganization":"Organization/x""#, "structure.json-type", 1),
+        ] {
+            let given = format!(
+                r#"{{"resourceType":"Patient","identifier":[{{"system":"https://example.org/mrn","value":"1"}}],"name":[{{"family":"Example"}}],"gender":"female",{fields}}}"#
+            );
+            let input = format!(r#"{{"resources":[{given}],"document":false}}"#);
+            let result = v.export(region, input.as_bytes()).unwrap();
+            let r = &result.resources[0];
+            assert_eq!(parse(&r.resource), parse(&given), "{region}");
+            assert!(!r.validation.is_valid());
+            assert_eq!(
+                r.validation.report.issues.iter().filter(|i| i.id == rule).count(),
+                count,
+                "{region}: {:?}",
+                r.validation
+            );
+        }
+    }
+}
