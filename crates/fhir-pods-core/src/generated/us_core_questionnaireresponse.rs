@@ -127,12 +127,12 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("QuestionnaireResponse.basedOn", super::intern::S52),
+        ("QuestionnaireResponse.basedOn", super::intern::S54),
         ("QuestionnaireResponse.partOf", super::intern::S108),
         ("QuestionnaireResponse.subject", &["http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"]),
         ("QuestionnaireResponse.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
         ("QuestionnaireResponse.author", super::intern::S109),
-        ("QuestionnaireResponse.source", super::intern::S87),
+        ("QuestionnaireResponse.source", super::intern::S89),
     ],
     deferred: &[
     ],
@@ -170,6 +170,22 @@ pub static LOWERING: Lowering = Lowering {
         ("item.answer.extension:ordinalValue", 0),
     ],
     slots: &[
+        Slot {
+            path: "extension:signature",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
+            must_support: false,
+        },
+        Slot {
+            path: "extension:completionMode",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
         Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
         Slot { path: "questionnaire", ty: "canonical", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "status", ty: "code", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },

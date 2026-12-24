@@ -545,7 +545,7 @@ def lowering_of(sd, load=None):
             types = e.get("type", [])
             prof = (types[0].get("profile") or [None])[0] if types else None
             if prof and types[0].get("code") == "Extension":
-                fixed.append((lp + ".url", prof))
+                fixed.append((lp + ".url", prof.split("|")[0]))
             elif prof and load:
                 ref = load(prof)
                 if ref:
@@ -647,20 +647,22 @@ def lowering_of(sd, load=None):
         spare_container = bool(own_slices) and (e.get("min", 0) or 0) > sum(own_slices) + own_fixed
         if scalar_fixed(e) is not None or object_fixed(e) is not None:
             continue
+        if e.get("max") == "0":
+            continue
+        types = [t.get("code") for t in e.get("type", []) if t.get("code")]
+        # A resource's named top-level extension slice has a whole
+        # Extension input when the profile supplies its URL. This includes
+        # required slices, before the ordinary fixed-child suppression.
+        if (sd.get("kind") == "resource" and path == sd["type"] + ".extension"
+                and e.get("sliceName") and types == ["Extension"]
+                and any(fp == lp + ".url" for fp, _ in fixed)):
+            add_slot(lp, "Extension", (), e.get("min", 0),
+                     None if e["max"] == "*" else int(e["max"]), bool(e.get("mustSupport")))
+            continue
         # a labelled path is judged by its own slice's fixed leaves; the
         # unlabelled form only suppresses a plain element (a fixed
         # `entity:patient.role` must not hide `entity:data.role`)
         if (lp in has_fixed_below or (lp == unlabelled(lp) and unlabelled(lp) in has_fixed_below)) and not spare_container:
-            continue
-        if e.get("max") == "0":
-            continue
-        types = [t.get("code") for t in e.get("type", []) if t.get("code")]
-        # US Core Patient advertises each demographic slice as a whole
-        # Extension. Its fixed URL, name and cardinality come from the IG.
-        if (sd.get("url") == "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
-                and path == "Patient.extension" and e.get("sliceName") and types == ["Extension"]):
-            add_slot(lp, "Extension", (), e.get("min", 0),
-                     None if e["max"] == "*" else int(e["max"]), bool(e.get("mustSupport")))
             continue
         if not types or types[0] in ("Element", "Extension"):
             continue
@@ -693,14 +695,15 @@ def lowering_of(sd, load=None):
         # a base definition (the spec's own AuditEvent, Provenance) fixes
         # nothing: every element is the host's to give
         is_base = sd.get("derivation") != "constraint"
-        # US Core record inputs include optional whole elements, e.g.
-        # Organization.endpoint can be the sole reference to a contained
-        # Endpoint. Keep Observation's specialised fixed/sliced vocabulary.
-        us_record = (sd.get("url", "").startswith("http://hl7.org/fhir/us/core/StructureDefinition/")
-                     and sd.get("kind") == "resource" and sd.get("type") != "Observation"
-                     and "." not in lp and ":" not in lp and path not in sliced)
+        # Optional whole record elements are host data in every guide.
+        # An array with only optional slices (e.g. identifiers) also
+        # needs a whole slot for repeated instances. Observation retains
+        # its specialised measurement slots and named export extras.
+        record = (sd.get("kind") == "resource" and sd.get("type") != "Observation"
+                  and "." not in lp and ":" not in lp
+                  and (path not in sliced or (own_slices and not any(own_slices))))
         ordinary = required or ms or is_base or unlabelled(lp) in reached
-        if not (ordinary or us_record):
+        if not (ordinary or record):
             continue
         mx = e.get("max")
         mx = int(mx) if mx not in (None, "*") else None

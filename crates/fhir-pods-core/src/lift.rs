@@ -273,21 +273,31 @@ pub fn lift_with(
             if slot.ty != "Extension" {
                 return None;
             }
-            let label = slot.path.strip_prefix("extension:")?;
-            Some((slot, find_slice(profile, "extension", label)?))
+            slot.path.strip_prefix("extension:")?;
+            let (_, url) =
+                profile.lowering.fixed.iter().find(|(path, _)| path.strip_suffix(".url") == Some(slot.path))?;
+            Some((slot, *url))
         })
         .collect();
     for key in PASS_THROUGH {
         if *key == "extension" && !extensions.is_empty() {
             let mut groups: Vec<(&str, Vec<Node>)> = Vec::new();
             for item in doc.child_instances("extension") {
-                let path =
-                    extensions.iter().find(|(_, s)| in_slice(s, &item, tx)).map_or("extension", |(slot, _)| slot.path);
+                let path = extensions
+                    .iter()
+                    .find(|(_, url)| item.scalars("$this.url").contains(url))
+                    .map_or("extension", |(slot, _)| slot.path);
                 let value = Node::from_value(item.value());
                 if let Some((_, items)) = groups.iter_mut().find(|(k, _)| *k == path) {
                     items.push(value);
                 } else {
                     groups.push((path, alloc::vec![value]));
+                }
+            }
+            for (slot, _) in &extensions {
+                let count = groups.iter().find(|(k, _)| *k == slot.path).map_or(0, |(_, items)| items.len());
+                if count < slot.min as usize {
+                    missing.push(slot.path);
                 }
             }
             for (path, mut items) in groups {

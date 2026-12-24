@@ -13,7 +13,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "MedicationStatement.category", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "MedicationStatement.context", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "MedicationStatement.dateAsserted", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "MedicationStatement.effective[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S41, patterns: &[] },
+        ElementConstraint { path: "MedicationStatement.effective[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S42, patterns: &[] },
         ElementConstraint { path: "MedicationStatement.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "MedicationStatement.implicitRules", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "MedicationStatement.informationSource", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -39,11 +39,11 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("MedicationStatement.basedOn", super::intern::S42),
-        ("MedicationStatement.partOf", super::intern::S43),
+        ("MedicationStatement.basedOn", super::intern::S43),
+        ("MedicationStatement.partOf", super::intern::S44),
         ("MedicationStatement.medication[x]", &["http://hl7.org/fhir/StructureDefinition/Medication"]),
         ("MedicationStatement.subject", super::intern::S160),
-        ("MedicationStatement.context", super::intern::S44),
+        ("MedicationStatement.context", super::intern::S45),
         ("MedicationStatement.informationSource", super::intern::S34),
         ("MedicationStatement.reasonReference", super::intern::S26),
     ],
@@ -82,7 +82,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "effective[x]",
             ty: "choice",
-            choices: super::intern::S46,
+            choices: super::intern::S47,
             min: 0,
             max: Max::Bounded(1),
             must_support: false,

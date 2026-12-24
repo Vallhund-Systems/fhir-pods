@@ -67,13 +67,25 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
 /// How to build a resource for this profile (see `compiled::Lowering`).
 pub static LOWERING: Lowering = Lowering {
     fixed: &[
-        ("extension:flag-priority.url", "http://hl7.org/fhir/StructureDefinition/flag-priority|5.3.0"),
+        ("extension:flag-priority.url", "http://hl7.org/fhir/StructureDefinition/flag-priority"),
         ("status", "active"),
     ],
     slices: &[("extension:flag-priority", 0)],
     slots: &[
+        Slot {
+            path: "extension:flag-priority",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: true,
+        },
         Slot { path: "category", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: true },
         Slot { path: "code", ty: "CodeableConcept", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "subject", ty: "Reference", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "period", ty: "Period", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "encounter", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "author", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
     ],
 };

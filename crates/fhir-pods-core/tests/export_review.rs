@@ -443,3 +443,100 @@ fn export_does_not_reinterpret_malformed_fhir_as_slot_shorthand() {
         }
     }
 }
+
+#[test]
+fn whole_extension_input_rejects_wrong_json_without_an_empty_extension() {
+    let v = Validator::new();
+    let url = "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient";
+    for bad in [r#""x""#, "5", "null", r#"["x"]"#] {
+        let inputs = format!(
+            r#"{{"identifier":[{{"system":"https://example.org/id","value":"a"}}],"name":[{{"family":"Example"}}],"gender":"unknown","extension:birthsex":{bad}}}"#
+        );
+        let result = v.lower(url, inputs.as_bytes()).unwrap();
+        assert!(parse(&result.resource).member("extension").is_none(), "{}", result.resource);
+        let errors: Vec<_> = result
+            .validation
+            .report
+            .issues
+            .iter()
+            .filter(|i| i.path.contains("extension") || i.id == "inv.ext-1")
+            .collect();
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert_eq!(errors[0].id, "lower.input");
+    }
+}
+
+#[test]
+fn required_whole_extension_counts_matching_items_only() {
+    use fhir_pods_core::compiled::{CompiledProfile, Lowering, Max, Slot};
+    let base = fhir_pods_core::resource_profile(&format!("{BASE}Patient")).unwrap();
+    let p = Box::leak(Box::new(CompiledProfile {
+        lowering: Box::leak(Box::new(Lowering {
+            fixed: &[("extension:report.url", "https://example.org/report")],
+            slices: &[("extension:report", 1)],
+            slots: &[Slot {
+                path: "extension:report",
+                ty: "Extension",
+                min: 1,
+                max: Max::Bounded(1),
+                choices: &[],
+                must_support: true,
+            }],
+        })),
+        ..*base
+    }));
+    let v = Validator::new();
+    for (url, missing) in [("other", true), ("report", false)] {
+        let src = format!(
+            r#"{{"resourceType":"Patient","extension":[{{"url":"https://example.org/{url}","valueBoolean":true}}]}}"#
+        );
+        let l = fhir_pods_core::lift::lift(p, src.as_bytes(), &v).unwrap();
+        assert_eq!(l.missing.contains(&"extension:report"), missing);
+        let r = fhir_pods_core::lower::lower(p, &json::parse(l.inputs.as_bytes()).unwrap(), None).unwrap();
+        assert_eq!(parse(&r.resource).member("extension"), parse(&src).member("extension"));
+    }
+}
+
+#[test]
+fn au_whole_extension_and_optional_patient_slots_round_trip() {
+    let url = "http://hl7.org.au/fhir/core/StructureDefinition/au-core-patient";
+    let v = Validator::new();
+    let r = v
+        .lower(
+            url,
+            br#"{"extension:mothersMaidenName":{"valueString":"Example"},"active":true,"multipleBirthInteger":2}"#,
+        )
+        .unwrap();
+    assert!(!r.validation.report.issues.iter().any(|i| i.id == "lower.input"), "{:?}", r.validation);
+    assert!(r.resource.contains("patient-mothersMaidenName"));
+    let l = v.lift(url, r.resource.as_bytes()).unwrap();
+    let slots = parse(&l.inputs);
+    for key in ["active", "extension:mothersMaidenName", "multipleBirthInteger"] {
+        assert!(slots.member(key).is_some(), "{key}: {}", l.inputs);
+    }
+    assert_eq!(parse(&v.lower(url, l.inputs.as_bytes()).unwrap().resource), parse(&r.resource));
+}
+
+#[test]
+fn optional_identifier_slice_keeps_the_official_identifier_and_all_repetitions() {
+    let url = "http://hl7.org.nz/fhir/StructureDefinition/NzPatient";
+    let v = Validator::new();
+    for count in [1, 3] {
+        let ids = (0..count)
+            .map(|i| {
+                format!(
+                    r#"{{"use":"{}","system":"https://standards.digital.health.nz/ns/nhi-id","value":"example-{i}"}}"#,
+                    if i == 0 { "official" } else { "old" }
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        let src = format!(r#"{{"resourceType":"Patient","identifier":[{ids}]}}"#);
+        let l = v.lift(url, src.as_bytes()).unwrap();
+        let r = v.lower(url, l.inputs.as_bytes()).unwrap();
+        let ex = v.export("nz", format!(r#"{{"resources":[{src}],"document":false}}"#).as_bytes()).unwrap();
+        for out in [&r.resource, &ex.resources[0].resource] {
+            assert_eq!(parse(out).member("identifier"), parse(&src).member("identifier"));
+        }
+    }
+}

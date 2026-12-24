@@ -94,6 +94,14 @@ pub static LOWERING: Lowering = Lowering {
     )],
     slices: &[("extension:careSettingType", 0)],
     slots: &[
+        Slot {
+            path: "extension:careSettingType",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
         Slot { path: "status", ty: "code", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "type", ty: "CodeableConcept", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "subject", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
@@ -102,5 +110,12 @@ pub static LOWERING: Lowering = Lowering {
         Slot { path: "title", ty: "string", choices: &[], min: 1, max: Max::Bounded(1), must_support: false },
         Slot { path: "confidentiality", ty: "code", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
         Slot { path: "custodian", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "category", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "encounter", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "attester", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "relatesTo", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "event", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "section", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
     ],
 };

@@ -75,7 +75,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("Observation.performer", super::intern::S7),
         ("Observation.specimen", &["http://hl7.org/fhir/StructureDefinition/Specimen"]),
         ("Observation.device", super::intern::S8),
-        ("Observation.hasMember", super::intern::S168),
+        ("Observation.hasMember", super::intern::S169),
         ("Observation.derivedFrom", super::intern::S15),
     ],
     deferred: &[
@@ -87,6 +87,14 @@ pub static LOWERING: Lowering = Lowering {
     fixed: &[("extension:bodyStructure.url", "http://hl7.org/fhir/StructureDefinition/bodySite")],
     slices: &[("extension:bodyStructure", 0)],
     slots: &[
+        Slot {
+            path: "extension:bodyStructure",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
         Slot { path: "status", ty: "code", choices: &[], min: 1, max: Max::Bounded(1), must_support: false },
         Slot { path: "category", ty: "CodeableConcept", choices: &[], min: 1, max: Max::Star, must_support: false },
         Slot { path: "code", ty: "CodeableConcept", choices: &[], min: 1, max: Max::Bounded(1), must_support: false },

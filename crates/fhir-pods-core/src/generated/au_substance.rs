@@ -51,12 +51,13 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
 pub static LOWERING: Lowering = Lowering {
     fixed: &[],
     slices: &[],
-    slots: &[Slot {
-        path: "code",
-        ty: "CodeableConcept",
-        choices: &[],
-        min: 1,
-        max: Max::Bounded(1),
-        must_support: false,
-    }],
+    slots: &[
+        Slot { path: "code", ty: "CodeableConcept", choices: &[], min: 1, max: Max::Bounded(1), must_support: false },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "status", ty: "code", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "category", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "description", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "instance", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "ingredient", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+    ],
 };

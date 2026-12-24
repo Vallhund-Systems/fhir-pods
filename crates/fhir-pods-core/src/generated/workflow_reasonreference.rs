@@ -57,7 +57,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("element", "Media"),
         ("element", "NutritionOrder"),
     ],
-    references: &[("Extension.value[x]", super::intern::S241)],
+    references: &[("Extension.value[x]", super::intern::S242)],
     deferred: &[],
 };
 

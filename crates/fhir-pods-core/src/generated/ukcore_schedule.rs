@@ -39,7 +39,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("Schedule.actor", super::intern::S244),
+        ("Schedule.actor", super::intern::S245),
     ],
     deferred: &[
     ],
@@ -54,5 +54,16 @@ pub static LOWERING: Lowering = Lowering {
         Slot { path: "specialty", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: true },
         Slot { path: "actor", ty: "Reference", choices: &[], min: 1, max: Max::Star, must_support: true },
         Slot { path: "planningHorizon", ty: "Period", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot {
+            path: "serviceCategory",
+            ty: "CodeableConcept",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
+            must_support: false,
+        },
+        Slot { path: "serviceType", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "comment", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
     ],
 };

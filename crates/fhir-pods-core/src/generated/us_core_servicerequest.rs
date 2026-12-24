@@ -72,7 +72,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("ServiceRequest.requester", super::intern::S113),
         ("ServiceRequest.performer", super::intern::S114),
         ("ServiceRequest.locationReference", &["http://hl7.org/fhir/StructureDefinition/Location"]),
-        ("ServiceRequest.reasonReference", super::intern::S67),
+        ("ServiceRequest.reasonReference", super::intern::S69),
         ("ServiceRequest.insurance", super::intern::S39),
         ("ServiceRequest.specimen", &["http://hl7.org/fhir/StructureDefinition/Specimen"]),
         ("ServiceRequest.relevantHistory", &["http://hl7.org/fhir/StructureDefinition/Provenance"]),

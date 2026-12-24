@@ -12,7 +12,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     elements: &[
         ElementConstraint { path: "DiagnosticReport.code", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "DiagnosticReport.conclusion", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "DiagnosticReport.effective[x]", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S41, patterns: &[] },
+        ElementConstraint { path: "DiagnosticReport.effective[x]", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S42, patterns: &[] },
         ElementConstraint { path: "DiagnosticReport.encounter", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "DiagnosticReport.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "DiagnosticReport.implicitRules", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -51,11 +51,11 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("DiagnosticReport.basedOn", super::intern::S75),
+        ("DiagnosticReport.basedOn", super::intern::S77),
         ("DiagnosticReport.subject", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient"]),
         ("DiagnosticReport.encounter", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-encounter"]),
-        ("DiagnosticReport.performer", super::intern::S253),
-        ("DiagnosticReport.resultsInterpreter", super::intern::S77),
+        ("DiagnosticReport.performer", super::intern::S257),
+        ("DiagnosticReport.resultsInterpreter", super::intern::S79),
         ("DiagnosticReport.specimen", &["http://hl7.org/fhir/StructureDefinition/Specimen"]),
         ("DiagnosticReport.result", &["http://hl7.org/fhir/StructureDefinition/Observation"]),
         ("DiagnosticReport.imagingStudy", &["http://hl7.org/fhir/StructureDefinition/ImagingStudy"]),
@@ -78,7 +78,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "effective[x]",
             ty: "choice",
-            choices: super::intern::S46,
+            choices: super::intern::S47,
             min: 1,
             max: Max::Bounded(1),
             must_support: true,
@@ -87,5 +87,20 @@ pub static LOWERING: Lowering = Lowering {
         Slot { path: "performer", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: true },
         Slot { path: "media", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: true },
         Slot { path: "presentedForm", ty: "Attachment", choices: &[], min: 0, max: Max::Star, must_support: true },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "basedOn", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "resultsInterpreter", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "specimen", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "result", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "imagingStudy", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "conclusion", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot {
+            path: "conclusionCode",
+            ty: "CodeableConcept",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
+            must_support: false,
+        },
     ],
 };

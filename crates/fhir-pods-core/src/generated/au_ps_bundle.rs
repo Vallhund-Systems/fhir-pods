@@ -1128,5 +1128,8 @@ pub static LOWERING: Lowering = Lowering {
             max: Max::Bounded(1),
             must_support: true,
         },
+        Slot { path: "total", ty: "unsignedInt", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "link", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "signature", ty: "Signature", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
     ],
 };

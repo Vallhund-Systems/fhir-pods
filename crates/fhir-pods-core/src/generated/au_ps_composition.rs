@@ -854,6 +854,14 @@ pub static LOWERING: Lowering = Lowering {
         ("section:sectionVitalSigns.entry:vitalSign", 0),
     ],
     slots: &[
+        Slot {
+            path: "extension:informationRecipient",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
+            must_support: false,
+        },
         Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
         Slot { path: "status", ty: "code", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "subject", ty: "Reference", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
@@ -1550,5 +1558,10 @@ pub static LOWERING: Lowering = Lowering {
             max: Max::Bounded(1),
             must_support: false,
         },
+        Slot { path: "category", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "encounter", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "confidentiality", ty: "code", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "relatesTo", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "event", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
     ],
 };

@@ -52,10 +52,10 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("Appointment.reasonReference", super::intern::S170),
+        ("Appointment.reasonReference", super::intern::S171),
         ("Appointment.slot", &["http://hl7.org/fhir/StructureDefinition/Slot"]),
         ("Appointment.basedOn", &["http://hl7.org/fhir/StructureDefinition/ServiceRequest"]),
-        ("Appointment.participant.actor", super::intern::S244),
+        ("Appointment.participant.actor", super::intern::S245),
     ],
     deferred: &[
     ],

@@ -332,5 +332,15 @@ pub static LOWERING: Lowering = Lowering {
             max: Max::Bounded(1),
             must_support: false,
         },
+        Slot { path: "period", ty: "Period", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "outcomeDesc", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot {
+            path: "purposeOfEvent",
+            ty: "CodeableConcept",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
+            must_support: false,
+        },
     ],
 };

@@ -437,9 +437,6 @@ pub fn lower_with(
         true
     };
 
-    // Whole extension slots set or check the URL on every instance.
-    // Do not materialise that same fixed leaf again after a conflict.
-    let mut checked_urls = Vec::new();
     // 1. the host's inputs
     for (key, value) in members {
         // `meta` is the record's, all but its `profile` (the profile's):
@@ -537,8 +534,10 @@ pub fn lower_with(
             // A whole Extension slot can repeat. Give each instance its
             // own fixed URL, then append through the ordinary array path.
             let fixed = l.fixed.iter().find(|(p, _)| p.strip_suffix(".url") == Some(target.key));
-            if let (Some((path, url)), Node::Array(items)) = (fixed, &mut node) {
-                checked_urls.push(*path);
+            if let (Some((_, url)), Node::Array(items)) = (fixed, &mut node) {
+                if items.is_empty() {
+                    continue;
+                }
                 for item in items {
                     if !matches!(item, Node::Object(_)) {
                         issues.push(Severity::Error, IssueType::Value, key, "expected an extension object".into());
@@ -638,7 +637,14 @@ pub fn lower_with(
     // 2. the profile's fixed leaves, where their slice is live; a host value
     //    that disagrees with a fixed value is an error, not overwritten
     for (path, value) in l.fixed {
-        if !active(path) || checked_urls.contains(path) {
+        // Only supplied whole extensions get a URL, during input
+        // handling above. Never create a URL-only object after rejection
+        // or in place of an absent required slice.
+        if !active(path)
+            || path.strip_suffix(".url").is_some_and(|parent| {
+                parent.starts_with("extension:") && l.slots.iter().any(|s| s.path == parent && s.ty == "Extension")
+            })
+        {
             continue;
         }
         let (parent, leaf) = path.rsplit_once('.').unwrap_or(("", path));

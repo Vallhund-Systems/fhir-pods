@@ -382,5 +382,6 @@ pub static LOWERING: Lowering = Lowering {
             max: Max::Bounded(1),
             must_support: false,
         },
+        Slot { path: "period", ty: "Period", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
     ],
 };

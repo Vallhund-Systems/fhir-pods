@@ -78,10 +78,10 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("Observation.partOf", super::intern::S6),
         ("Observation.subject", &["http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"]),
         ("Observation.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
-        ("Observation.performer", super::intern::S97),
+        ("Observation.performer", super::intern::S98),
         ("Observation.specimen", &["http://hl7.org/fhir/StructureDefinition/Specimen"]),
         ("Observation.device", super::intern::S8),
-        ("Observation.hasMember", super::intern::S61),
+        ("Observation.hasMember", super::intern::S63),
         ("Observation.derivedFrom", super::intern::S118),
     ],
     deferred: &[

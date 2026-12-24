@@ -45,8 +45,8 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     ],
     references: &[
         ("Provenance.location", &["http://hl7.org/fhir/StructureDefinition/Location"]),
-        ("Provenance.agent.who", super::intern::S303),
-        ("Provenance.agent.onBehalfOf", super::intern::S303),
+        ("Provenance.agent.who", super::intern::S307),
+        ("Provenance.agent.onBehalfOf", super::intern::S307),
     ],
     deferred: &[
     ],

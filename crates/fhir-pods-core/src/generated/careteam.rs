@@ -43,7 +43,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     references: &[
         ("CareTeam.subject", super::intern::S160),
         ("CareTeam.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
-        ("CareTeam.participant.member", super::intern::S289),
+        ("CareTeam.participant.member", super::intern::S293),
         ("CareTeam.participant.onBehalfOf", &["http://hl7.org/fhir/StructureDefinition/Organization"]),
         ("CareTeam.reasonReference", &["http://hl7.org/fhir/StructureDefinition/Condition"]),
         ("CareTeam.managingOrganization", &["http://hl7.org/fhir/StructureDefinition/Organization"]),
