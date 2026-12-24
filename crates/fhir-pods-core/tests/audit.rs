@@ -232,3 +232,29 @@ fn provenance_is_lowered_from_the_base_definition() {
     assert!(a.validation.is_valid(), "{}", wire::report(&a.validation));
     assert!(a.resource.contains(r#""outcome":"4""#));
 }
+
+#[test]
+fn a_transaction_identifier_reopens_its_slice_without_adding_a_type_display() {
+    use fhir_pods_core::{json, node::Node};
+    let parse = |text: &str| Node::from_value(&json::parse(text.as_bytes()).unwrap());
+    let v = Validator::new();
+    let event = v.audit("create", READ.as_bytes()).unwrap();
+    let src = parse(&event.resource);
+    let Some(Node::Array(profiles)) = src.member("meta").unwrap().member("profile") else { panic!() };
+    let url = profiles[0].as_str().unwrap();
+    let l = v.lift(url, event.resource.as_bytes()).unwrap();
+    assert!(l.inputs.contains("entity:transaction.what"));
+    assert!(!l.inputs.contains("entity:transaction.type"));
+    let r = v.lower(url, l.inputs.as_bytes()).unwrap();
+    assert!(r.validation.is_valid());
+    for text in [&event.resource, &r.resource] {
+        let output = parse(text);
+        let Some(Node::Array(entities)) = output.member("entity") else { panic!() };
+        let item = entities
+            .iter()
+            .filter_map(|e| e.member("type"))
+            .find(|n| n.member("code").and_then(Node::as_str) == Some("XrequestId"))
+            .unwrap();
+        assert!(item.member("display").is_none(), "{item:?}");
+    }
+}

@@ -517,7 +517,11 @@ Export lifts through the target and lowers the resulting slots. It
 preserves `id` and the contents of `meta` other than `profile`. A required
 slot the record lacks appears in `missing`. Lift tracks each instance
 separately, including optional fixed codings and the labels on direct
-Coding elements such as AuditEvent.type. Lower matches fixed system
+Coding elements such as AuditEvent.type. A direct Coding containing
+only a fixed identity can be reconstructed without a slot when another
+input activates its slice, as with an AuditEvent transaction identifier.
+Lower can fill an absent display on a Coding input from the terminology
+provider. A supplied display takes precedence. Lower matches fixed system
 and code pairs to the supplied coding, regardless of array position.
 
 Export restores content outside the slots where the output shape

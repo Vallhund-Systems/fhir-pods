@@ -468,7 +468,13 @@ pub fn lift_with(
             }
             let has_data = matches!(item.value(), Value::Object(fields) if fields.iter().any(|(key, _)|
                 !fixed.iter().any(|(p, _)| p.rsplit_once('.') == Some((parent, key.as_ref())))));
-            if has_data || gate_of(parent).is_some() {
+            // An existing input can already activate this fixed Coding.
+            // Passing it again through a Coding slot would add a display
+            // to an identity-only value during the round trip.
+            let opens_gate = gate_of(parent).is_some_and(|gate| {
+                !inputs.iter().any(|(k, _)| k == gate || k.strip_prefix(gate).is_some_and(|r| r.starts_with('.')))
+            });
+            if has_data || opens_gate {
                 inputs.push((parent.into(), Node::from_value(item.value())));
             }
             continue;

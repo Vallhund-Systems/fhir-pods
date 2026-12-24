@@ -31,8 +31,11 @@ optional pattern codings such as AU smoking status survive re-lowering.
 An unclaimed sibling such as a second AU laboratory category appears
 in `extras` and export restores it where the array can be identified.
 Nested array items include their parent indexes.
-The initial cross-region review counted 55 outputs with duplicate
-extensions removed and 163 with category or component code text retained.
+UK Core child inputs such as `extension:birthPlace.valueAddress` still
+lower with their fixed URL. Lift returns the whole extension once,
+including nested slices such as FamilyMemberHistory participant.
+A transaction identifier on an AuditEvent no longer adds a display
+to the fixed transaction type during a round trip.
 An extension on an absent primitive such as AU Patient `_birthDate`
 stays on its carrier without creating a second `birthDate` field.
 
