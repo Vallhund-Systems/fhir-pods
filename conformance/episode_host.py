@@ -111,7 +111,12 @@ def main():
                     assert out["resource"]["extension"] == data["extension"]
                     lift = subprocess.check_output([cli, "lift", url, "--terminology", table],
                                                    input=json.dumps(out["resource"]), text=True)
-                    assert json.loads(lift)["inputs"]["extension"] == data["extension"]
+                    slots = json.loads(lift)["inputs"]
+                    assert slots["extension:phase"] == data["extension"][-1]
+                    assert slots.get("extension", []) == data["extension"][:-1]
+                    replay = subprocess.check_output([cli, "lower", url, "--terminology", table],
+                                                     input=json.dumps(slots), text=True)
+                    assert json.loads(replay)["resource"]["extension"] == data["extension"]
                 path = OUT / f"{kind}-{case}.json"
                 path.write_text(json.dumps(out["resource"]))
                 files[str(path)] = "valid" if expected else "invalid"
