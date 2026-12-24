@@ -43,7 +43,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
             max: Max::Bounded(0),
             fixed: None,
             required_binding: None,
-            types: super::intern::S59,
+            types: super::intern::S61,
             patterns: &[],
         },
     ],
@@ -595,7 +595,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "extension:source.value[x]",
             ty: "choice",
-            choices: super::intern::S60,
+            choices: super::intern::S62,
             min: 1,
             max: Max::Bounded(1),
             must_support: false,
@@ -603,7 +603,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "extension:sourceDocument.value[x]",
             ty: "choice",
-            choices: super::intern::S60,
+            choices: super::intern::S62,
             min: 1,
             max: Max::Bounded(1),
             must_support: false,

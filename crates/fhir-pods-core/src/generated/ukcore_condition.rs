@@ -10,7 +10,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     name: "UK Core Condition",
     resource_type: "Condition",
     elements: &[
-        ElementConstraint { path: "Condition.abatement[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S62, patterns: &[] },
+        ElementConstraint { path: "Condition.abatement[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S64, patterns: &[] },
         ElementConstraint { path: "Condition.asserter", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Condition.clinicalStatus", min: 0, max: Max::Bounded(1), fixed: None, required_binding: Some(Binding { value_set: "http://hl7.org/fhir/ValueSet/condition-clinical|4.0.1", kind: BindingKind::CodeableConcept }), types: &[], patterns: &[] },
         ElementConstraint { path: "Condition.code", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -20,7 +20,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "Condition.implicitRules", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Condition.language", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Condition.meta", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "Condition.onset[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S62, patterns: &[] },
+        ElementConstraint { path: "Condition.onset[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S64, patterns: &[] },
         ElementConstraint { path: "Condition.recordedDate", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Condition.recorder", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Condition.severity", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -66,7 +66,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("Condition.subject", super::intern::S154),
+        ("Condition.subject", super::intern::S160),
         ("Condition.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
         ("Condition.recorder", super::intern::S1),
         ("Condition.asserter", super::intern::S1),
@@ -84,6 +84,14 @@ pub static LOWERING: Lowering = Lowering {
     )],
     slices: &[("extension:conditionEpisode", 0)],
     slots: &[
+        Slot {
+            path: "extension:conditionEpisode",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
+            must_support: false,
+        },
         Slot {
             path: "clinicalStatus",
             ty: "CodeableConcept",
@@ -111,5 +119,30 @@ pub static LOWERING: Lowering = Lowering {
         Slot { path: "code", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
         Slot { path: "subject", ty: "Reference", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "recorder", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "category", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "bodySite", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "encounter", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot {
+            path: "onset[x]",
+            ty: "choice",
+            choices: super::intern::S65,
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot {
+            path: "abatement[x]",
+            ty: "choice",
+            choices: super::intern::S73,
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot { path: "recordedDate", ty: "dateTime", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "asserter", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "stage", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "evidence", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "note", ty: "Annotation", choices: &[], min: 0, max: Max::Star, must_support: false },
     ],
 };

@@ -1,5 +1,68 @@
 # Changelog
 
+## Unreleased
+
+**Base R4 episode resources.** A host can lower and lift EpisodeOfCare,
+CarePlan, PlanDefinition, ActivityDefinition, Task, Appointment, Consent,
+Encounter, CareTeam, Goal, Flag, Communication and ServiceRequest. The
+lowering conformance suite covers each with valid and invalid inputs,
+the workflow-episodeOfCare extension on CarePlan and Provenance targets.
+The registry has 1,167 profiles. No ABI change.
+
+FHIRPath resolves `%ucum` for drt-1, age-1, dis-1 and cnt-3, orders
+decimal fields and compares like-unit range endpoints for rng-2.
+Two present endpoints require numeric values. Equal uncoded units are comparable.
+Different units still yield `not-supported.fhirpath` because the runtime
+does not convert units.
+
+Export now keeps malformed FHIR input as given and reports its errors.
+A string supplied for a Reference or a boolean, or an invalid date,
+can no longer become valid through slot conversion or deletion.
+
+**Lift input changes across guides.** Named top-level extension slices
+with a fixed URL now lift into their own slots. Read other extensions
+from `extension`. Lower still accepts the original array. Optional
+record slots include Patient.active, deceased[x], Organization.endpoint
+and all repetitions of NZ Patient identifiers. Observation retains
+its specialised measurement slots.
+
+Lift tracks individual instances. Direct fixed Coding displays and
+optional pattern codings such as AU smoking status survive re-lowering.
+An unclaimed sibling such as a second AU laboratory category appears
+in `extras` and export restores it where the array can be identified.
+Nested array items include their parent indexes.
+UK Core child inputs such as `extension:birthPlace.valueAddress` still
+lower with their fixed URL. Lift returns the whole extension once,
+including nested slices such as FamilyMemberHistory participant.
+A transaction identifier on an AuditEvent no longer adds a display
+to the fixed transaction type during a round trip.
+An extension on an absent primitive such as AU Patient `_birthDate`
+stays on its carrier without creating a second `birthDate` field.
+
+**Breaking change to export in every region.** `"document":false` selects
+regional profiles alone. To keep the previous second-profile checks and
+document fallback without assembly, add `"checkDocumentProfiles":true`.
+Assembling a document (the default) always checks its entry profiles.
+US resources with only an IPS match, such as Flag, now pass through with
+a reason when document profiles are disabled.
+
+A host-supplied extension in the top-level array satisfies its required
+URL slice without lowering appending a second, empty extension. The host
+episode lane checks a required coded extension on all thirteen types.
+
+US Core Patient advertises six demographic Extension slots. Lift separates
+the six from other extensions and keeps repeated tribal affiliations and
+gender identities. Lower supplies each slice URL and accepts existing
+whole extension arrays.
+
+The US lane compares exported content against all 176 inputs, including
+Observation coding displays and Coverage class text.
+
+Required US Core birth sex and OMB race and ethnicity category
+bindings now check local membership from five reviewed expansions in
+US Core's pinned VSAC dependency. Unknown codes are errors. The scope
+documents the stricter offline OMB verdicts and content sources.
+
 ## 0.29.0
 
 **A reference that resolves to nothing is the empty collection, a host

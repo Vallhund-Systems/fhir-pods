@@ -669,7 +669,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
                 ElementConstraint { path: "$this.search.score", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
             ], invariants: &[
             ], profiles: &[
-                ("$this.resource", super::intern::S139),
+                ("$this.resource", super::intern::S145),
             ], slicings: &[
             ], profile: None },
             Slice { name: "organization", discriminators: &[
@@ -1128,5 +1128,8 @@ pub static LOWERING: Lowering = Lowering {
             max: Max::Bounded(1),
             must_support: true,
         },
+        Slot { path: "total", ty: "unsignedInt", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "link", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "signature", ty: "Signature", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
     ],
 };

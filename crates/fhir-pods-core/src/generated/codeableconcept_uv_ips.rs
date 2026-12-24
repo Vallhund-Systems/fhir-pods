@@ -46,7 +46,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
 
 /// How to build a resource for this profile (see `compiled::Lowering`).
 pub static LOWERING: Lowering = Lowering {
-    fixed: &[("text.extension:translation.url", "http://hl7.org/fhir/StructureDefinition/translation|5.3.0")],
+    fixed: &[("text.extension:translation.url", "http://hl7.org/fhir/StructureDefinition/translation")],
     slices: &[("text.extension:translation", 0)],
     slots: &[Slot { path: "coding", ty: "Coding", choices: &[], min: 0, max: Max::Star, must_support: true }],
 };

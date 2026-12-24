@@ -13,7 +13,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "DiagnosticReport.category", min: 1, max: Max::Star, fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "DiagnosticReport.code", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "DiagnosticReport.conclusion", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "DiagnosticReport.effective[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S41, patterns: &[] },
+        ElementConstraint { path: "DiagnosticReport.effective[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S42, patterns: &[] },
         ElementConstraint { path: "DiagnosticReport.encounter", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "DiagnosticReport.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "DiagnosticReport.implicitRules", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -65,7 +65,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
                 ElementConstraint { path: "$this.extension", min: 2, max: Max::Star, fixed: None, required_binding: None, types: &[], patterns: &[] },
                 ElementConstraint { path: "$this.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
                 ElementConstraint { path: "$this.url", min: 1, max: Max::Bounded(1), fixed: Some("http://hl7.org/fhir/5.0/StructureDefinition/extension-DiagnosticReport.supportingInfo"), required_binding: None, types: &[], patterns: &[] },
-                ElementConstraint { path: "$this.value[x]", min: 0, max: Max::Bounded(0), fixed: None, required_binding: None, types: super::intern::S83, patterns: &[] },
+                ElementConstraint { path: "$this.value[x]", min: 0, max: Max::Bounded(0), fixed: None, required_binding: None, types: super::intern::S85, patterns: &[] },
             ], invariants: &[
             ], profiles: &[
             ], slicings: &[
@@ -149,11 +149,11 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("DiagnosticReport.basedOn", super::intern::S75),
+        ("DiagnosticReport.basedOn", super::intern::S77),
         ("DiagnosticReport.subject", &["http://hl7.org/fhir/StructureDefinition/Patient"]),
         ("DiagnosticReport.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
-        ("DiagnosticReport.performer", super::intern::S77),
-        ("DiagnosticReport.resultsInterpreter", super::intern::S77),
+        ("DiagnosticReport.performer", super::intern::S79),
+        ("DiagnosticReport.resultsInterpreter", super::intern::S79),
         ("DiagnosticReport.specimen", &["http://hl7.org/fhir/StructureDefinition/Specimen"]),
         ("DiagnosticReport.result", &["http://hl7.org/fhir/StructureDefinition/Observation"]),
         ("DiagnosticReport.imagingStudy", &["http://hl7.org/fhir/StructureDefinition/ImagingStudy"]),
@@ -203,6 +203,14 @@ pub static LOWERING: Lowering = Lowering {
     ],
     slots: &[
         Slot {
+            path: "extension:compositionReferenceR5",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot {
             path: "extension:compositionReferenceR5.valueReference",
             ty: "Reference",
             choices: &[],
@@ -210,12 +218,21 @@ pub static LOWERING: Lowering = Lowering {
             max: Max::Bounded(1),
             must_support: false,
         },
+        Slot { path: "extension:noteR5", ty: "Extension", choices: &[], min: 0, max: Max::Star, must_support: false },
         Slot {
             path: "extension:noteR5.valueAnnotation",
             ty: "Annotation",
             choices: &[],
             min: 1,
             max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot {
+            path: "extension:supportingInfoR5",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
             must_support: false,
         },
         Slot {
@@ -239,5 +256,31 @@ pub static LOWERING: Lowering = Lowering {
         Slot { path: "subject", ty: "Reference", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "issued", ty: "instant", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
         Slot { path: "result", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: true },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "basedOn", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "encounter", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot {
+            path: "effective[x]",
+            ty: "choice",
+            choices: super::intern::S47,
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot { path: "performer", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "resultsInterpreter", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "specimen", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "imagingStudy", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "media", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "conclusion", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot {
+            path: "conclusionCode",
+            ty: "CodeableConcept",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
+            must_support: false,
+        },
+        Slot { path: "presentedForm", ty: "Attachment", choices: &[], min: 0, max: Max::Star, must_support: false },
     ],
 };

@@ -545,7 +545,7 @@ def lowering_of(sd, load=None):
             types = e.get("type", [])
             prof = (types[0].get("profile") or [None])[0] if types else None
             if prof and types[0].get("code") == "Extension":
-                fixed.append((lp + ".url", prof))
+                fixed.append((lp + ".url", prof.split("|")[0]))
             elif prof and load:
                 ref = load(prof)
                 if ref:
@@ -607,6 +607,7 @@ def lowering_of(sd, load=None):
         and ":" not in labelled(e["id"]).rsplit(".", 1)[-1]
     }
     slot_paths = set()
+    optional_inputs = []
 
     # elements the profile's own invariants reach (`value.exists() or
     # dataAbsentReason.exists() …`): optional on their own, but one of them
@@ -646,14 +647,25 @@ def lowering_of(sd, load=None):
         spare_container = bool(own_slices) and (e.get("min", 0) or 0) > sum(own_slices) + own_fixed
         if scalar_fixed(e) is not None or object_fixed(e) is not None:
             continue
+        if e.get("max") == "0":
+            continue
+        types = [t.get("code") for t in e.get("type", []) if t.get("code")]
+        # A resource's named top-level extension slice has a whole
+        # Extension input when the profile supplies its URL. This includes
+        # required slices, before the ordinary fixed-child suppression.
+        # Descendant slots remain valid alternative inputs for lower.
+        # Lift returns the whole object once, including its descendants.
+        if (sd.get("kind") == "resource" and path == sd["type"] + ".extension"
+                and e.get("sliceName") and types == ["Extension"]
+                and any(fp == lp + ".url" for fp, _ in fixed)):
+            add_slot(lp, "Extension", (), e.get("min", 0),
+                     None if e["max"] == "*" else int(e["max"]), bool(e.get("mustSupport")))
+            continue
         # a labelled path is judged by its own slice's fixed leaves; the
         # unlabelled form only suppresses a plain element (a fixed
         # `entity:patient.role` must not hide `entity:data.role`)
         if (lp in has_fixed_below or (lp == unlabelled(lp) and unlabelled(lp) in has_fixed_below)) and not spare_container:
             continue
-        if e.get("max") == "0":
-            continue
-        types = [t.get("code") for t in e.get("type", []) if t.get("code")]
         if not types or types[0] in ("Element", "Extension"):
             continue
         parts = lp.split(".")
@@ -685,7 +697,15 @@ def lowering_of(sd, load=None):
         # a base definition (the spec's own AuditEvent, Provenance) fixes
         # nothing: every element is the host's to give
         is_base = sd.get("derivation") != "constraint"
-        if not (required or ms or is_base or unlabelled(lp) in reached):
+        # Optional whole record elements are host data in every guide.
+        # An array with only optional slices (e.g. identifiers) also
+        # needs a whole slot for repeated instances. Observation retains
+        # its specialised measurement slots and named export extras.
+        record = (sd.get("kind") == "resource" and sd.get("type") != "Observation"
+                  and "." not in lp and ":" not in lp
+                  and (path not in sliced or (own_slices and not any(own_slices))))
+        ordinary = required or ms or is_base or unlabelled(lp) in reached
+        if not (ordinary or record):
             continue
         mx = e.get("max")
         mx = int(mx) if mx not in (None, "*") else None
@@ -705,7 +725,15 @@ def lowering_of(sd, load=None):
             ty = types[0]
         if ty != "choice" and ty not in SLOT_TYPES and ty != "BackboneElement":
             continue
-        add_slot(lp, ty, choices, e.get("min", 0) or 0, mx, ms)
+        if ordinary:
+            add_slot(lp, ty, choices, e.get("min", 0) or 0, mx, ms)
+        else:
+            optional_inputs.append((lp, ty, choices, 0, mx, False))
+
+    # A required or MustSupport child may already have registered the
+    # composite (Patient.telecom) with its support flag. Keep that slot.
+    for args in optional_inputs:
+        add_slot(*args)
 
     # a Quantity the profile fixes the unit of (system + code) still needs its number
     for lp, _ in list(fixed):

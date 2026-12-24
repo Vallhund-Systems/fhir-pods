@@ -43,7 +43,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
             max: Max::Bounded(1),
             fixed: None,
             required_binding: None,
-            types: super::intern::S232,
+            types: super::intern::S239,
             patterns: &[],
         },
     ],
@@ -72,7 +72,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("element", "Task"),
         ("element", "VisionPrescription"),
     ],
-    references: &[("Extension.value[x]", super::intern::S233)],
+    references: &[("Extension.value[x]", super::intern::S240)],
     deferred: &[],
 };
 
@@ -83,7 +83,7 @@ pub static LOWERING: Lowering = Lowering {
     slots: &[Slot {
         path: "value[x]",
         ty: "choice",
-        choices: super::intern::S234,
+        choices: super::intern::S241,
         min: 1,
         max: Max::Bounded(1),
         must_support: false,

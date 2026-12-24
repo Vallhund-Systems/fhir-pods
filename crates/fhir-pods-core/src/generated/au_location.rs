@@ -60,4 +60,68 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
 };
 
 /// How to build a resource for this profile (see `compiled::Lowering`).
-pub static LOWERING: Lowering = Lowering { fixed: &[], slices: &[], slots: &[] };
+pub static LOWERING: Lowering = Lowering {
+    fixed: &[],
+    slices: &[],
+    slots: &[
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "status", ty: "code", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot {
+            path: "operationalStatus",
+            ty: "Coding",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot { path: "name", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "alias", ty: "string", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "description", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "mode", ty: "code", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "type", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "telecom", ty: "ContactPoint", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "address", ty: "Address", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot {
+            path: "physicalType",
+            ty: "CodeableConcept",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot {
+            path: "position",
+            ty: "BackboneElement",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot {
+            path: "managingOrganization",
+            ty: "Reference",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot { path: "partOf", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot {
+            path: "hoursOfOperation",
+            ty: "BackboneElement",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
+            must_support: false,
+        },
+        Slot {
+            path: "availabilityExceptions",
+            ty: "string",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot { path: "endpoint", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+    ],
+};

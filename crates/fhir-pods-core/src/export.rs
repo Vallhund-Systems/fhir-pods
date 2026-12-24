@@ -525,12 +525,21 @@ fn single_lineage(candidates: &[&'static CompiledProfile]) -> Option<&'static Co
 
 /// The profiles for a resource in `region`, or why there is none.
 pub fn select(region: &Region, resource: &Node, tx: &dyn TerminologyProvider) -> Result<Selection, String> {
+    select_for_export(region, resource, tx, true)
+}
+
+fn select_for_export(
+    region: &Region,
+    resource: &Node,
+    tx: &dyn TerminologyProvider,
+    check_document_profiles: bool,
+) -> Result<Selection, String> {
     let rt = resource.member("resourceType").and_then(Node::as_str).unwrap_or("");
     let scoped =
         crate::terminology_context::ResourceProvider::new(tx, rt, resource.member("id").and_then(Node::as_str));
     let tx = &scoped as &dyn TerminologyProvider;
     let own = region.candidates(rt);
-    let document = region.document_candidates(rt);
+    let document = if check_document_profiles { region.document_candidates(rt) } else { Vec::new() };
     if own.is_empty() && document.is_empty() {
         return Err(format!("no {} profile for {rt}", region.title));
     }
@@ -696,6 +705,10 @@ pub fn export_with(
     let member = |k: &str| members.iter().find(|(m, _)| m.as_ref() == k).map(|(_, v)| v);
     let Some(Value::Array(given)) = member("resources") else { return Err(ExportError::ResourcesNotAnArray) };
 
+    let wants_document = !matches!(member("document"), Some(Value::Bool(false)));
+    // Entry checks can be requested independently. A document always
+    // checks its entries, even if checkDocumentProfiles was false.
+    let check_document_profiles = wants_document || matches!(member("checkDocumentProfiles"), Some(Value::Bool(true)));
     // one patient: the record's Patient, and every resource about someone
     let patient_ids: Vec<String> = given
         .iter()
@@ -743,7 +756,7 @@ pub fn export_with(
                 });
                 Ok(())
             };
-        match select(region, &node, tx) {
+        match select_for_export(region, &node, tx, check_document_profiles) {
             Ok(Selection { target, also, mut notes }) => {
                 notes.extend(identity_notes);
                 // the profile was chosen by the resource's own type, so a
@@ -762,10 +775,38 @@ pub fn export_with(
                     as_given(format!("not re-profiled: {why}; exported as given"), notes, &mut resources)?;
                     continue;
                 }
+                // Export takes FHIR JSON. Lower's input conveniences (e.g.
+                // a string for Reference) must never repair malformed wire
+                // data or discard a primitive the host actually supplied.
+                if lifted.validation.report.issues.iter().any(|i| {
+                    matches!(
+                        i.id,
+                        "structure.json-type"
+                            | "structure.array"
+                            | "structure.unknown-element"
+                            | "structure.carrier"
+                            | "structure.not-a-resource"
+                            | "value.invalid"
+                    )
+                }) {
+                    as_given("invalid input shape or primitive; exported as given".into(), notes, &mut resources)?;
+                    continue;
+                }
                 let parsed =
                     crate::json::parse(lifted.inputs.as_bytes()).map_err(|_| ExportError::NotAResource(index))?;
                 let lowered = lower::lower_with(target, &parsed, Some(validator), tx)
                     .map_err(|_| ExportError::NotAResource(index))?;
+                // A slot conversion can fail independently of the wire
+                // check. Retain the input and report the conversion errors.
+                let rejected: Vec<_> =
+                    lowered.validation.report.issues.into_iter().filter(|i| i.id == "lower.input").collect();
+                if !rejected.is_empty() {
+                    as_given("input rejected by lowering; exported as given".into(), notes, &mut resources)?;
+                    if let Some(r) = resources.last_mut() {
+                        r.validation.report.issues.extend(rejected);
+                    }
+                    continue;
+                }
                 let mut out = crate::json::parse(lowered.resource.as_bytes())
                     .map(|v| Node::from_value(&v))
                     .map_err(|_| ExportError::NotAResource(index))?;
@@ -815,7 +856,6 @@ pub fn export_with(
     }
 
     // the region's document, from the exported resources
-    let wants_document = !matches!(member("document"), Some(Value::Bool(false)));
     let document = match region.document {
         Some(kind) if wants_document => {
             let mut s = String::from("{\"resources\":[");
@@ -882,7 +922,7 @@ pub fn export_with(
 /// shape allows: a top-level member the lowered resource lacks; an item of
 /// a repeating element no slice claimed (`component[2]`), appended; a leaf
 /// under single-valued parents that exist in both (`code.text`). Anything
-/// beneath a repeating element the profile rebuilt is left out and named.
+/// beneath a rebuilt array without an unambiguous match is left out and named.
 /// Returns (carried, left out).
 fn carry_back(given: &Node, out: &mut Node, extras: &[String]) -> (Vec<String>, Vec<String>) {
     let mut carried = Vec::new();
@@ -890,6 +930,12 @@ fn carry_back(given: &Node, out: &mut Node, extras: &[String]) -> (Vec<String>, 
     for path in extras {
         // `component[2]`: an unclaimed item of a repeating element
         if let Some((element, idx)) = path.rsplit_once('[').and_then(|(e, i)| i.strip_suffix(']').map(|i| (e, i))) {
+            // A rebuilt parent array can be reordered. A source
+            // index is a location for reporting, never an output key.
+            if element.contains('[') {
+                left.push(path.clone());
+                continue;
+            }
             let Ok(i) = idx.parse::<usize>() else {
                 left.push(path.clone());
                 continue;

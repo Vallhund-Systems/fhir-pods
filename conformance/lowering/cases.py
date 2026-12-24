@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Fixed synthetic slot-shape, shorthand, preservation and conflict examples."""
 import copy
+import json
+from pathlib import Path
 AU='http://hl7.org.au/fhir/core/StructureDefinition/'
 US='http://hl7.org/fhir/us/core/StructureDefinition/'
 BASE='http://hl7.org/fhir/StructureDefinition/'
@@ -26,6 +28,47 @@ def cases():
         add('full-'+ty,profile,inputs,slot_type=ty,preserve=[[*(path or key.split('.')),value]])
         inputs[key]=False if ty!='boolean' else 'true'
         add('wrong-kind-'+ty,profile,inputs,'invalid',slot_type=ty,issue={'path':key,'code':'value'})
+    episode=json.loads(Path(__file__).with_name('episode.json').read_text())
+    for resource, inputs in episode.items():
+        key='lifecycleStatus' if resource=='Goal' else 'status'
+        add('episode-'+resource,BASE+resource,inputs,preserve=[[key,inputs[key]]])
+        add('episode-invalid-'+resource,BASE+resource,{**inputs,key:'invalid-status'},'invalid',
+            issue={'path':resource+'.'+key,'code':'code-invalid'})
+    for ty, rule, unit in [('Age','age-1','a'), ('Duration','drt-1','min'),
+                           ('Count','cnt-3','1'), ('Distance','dis-1','m')]:
+        for valid,system in [(True,'http://unitsofmeasure.org'), (False,'https://example.org/units')]:
+            item={'type':{'text':'Measure'},'value'+ty:{'value':1,'system':system,'code':unit}}
+            add('episode-'+rule+('-valid' if valid else '-invalid'),BASE+'Task',
+                {**episode['Task'],'input':[item]},'valid' if valid else 'invalid',
+                invariant=rule)
+    for low,high in [(1.25,2.5),(2.5,1.25)]:
+        bounds={key:{'system':'http://unitsofmeasure.org','code':'kg','value':value}
+                for key,value in [('low',low),('high',high)]}
+        target={'measure':{'text':'Mass'},'detailRange':bounds}
+        add('episode-range-'+('ordered' if low<high else 'reversed'),BASE+'Goal',
+            {**episode['Goal'],'target':[target]},'valid' if low<high else 'invalid',invariant='rng-2')
+    for name,low,high,expected in [('ordered',1,2,'valid'),('reversed',2,1,'invalid'),
+                                    ('low-absent',None,1,'invalid'),('high-absent',1,None,'invalid')]:
+        bounds={k:({'unit':'g'} if n is None else {'value':n,'unit':'g'}) for k,n in [('low',low),('high',high)]}
+        target={'measure':{'text':'Mass'},'detailRange':bounds}
+        add('episode-range-uncoded-'+name,BASE+'Goal',
+            {**episode['Goal'],'target':[target]},expected,invariant='rng-2')
+    plan=episode['PlanDefinition']
+    slot('ContactDetail',BASE+'PlanDefinition',plan,'contact',{'name':'Scheduling'},['contact',0])
+    slot('markdown',BASE+'PlanDefinition',plan,'description','Preparation plan')
+    slot('RelatedArtifact',BASE+'PlanDefinition',plan,'relatedArtifact',
+         {'type':'documentation','url':'https://example.org/plan'},['relatedArtifact',0])
+    slot('UsageContext',BASE+'PlanDefinition',plan,'useContext',
+         {'code':{'system':'http://terminology.hl7.org/CodeSystem/usage-context-type','code':'focus'},
+          'valueCodeableConcept':{'text':'Procedure'}},['useContext',0])
+    slot('Duration',BASE+'Encounter',episode['Encounter'],'length',
+         {'value':30,'system':'http://unitsofmeasure.org','code':'min'})
+    slot('positiveInt',BASE+'Appointment',episode['Appointment'],'minutesDuration',30)
+    slot('unsignedInt',BASE+'Appointment',episode['Appointment'],'priority',1)
+    add('episode-provenance',BASE+'Provenance',{**PROV,'target':['EpisodeOfCare/episode','ServiceRequest/order']},
+        preserve=[['target',0,'reference','EpisodeOfCare/episode'],['target',1,'reference','ServiceRequest/order']])
+    slot('Extension',US+'us-core-patient',PT,'extension:race',
+         {'extension':[{'url':'text','valueString':'Reported race'}]},['extension',0])
     # Each current primitive/complex slot type, plus a concrete choice and carrier.
     slot('code',AU+'au-core-heartrate',HR,'status','final')
     slot('dateTime',AU+'au-core-heartrate',HR,'effectiveDateTime',TIME)
@@ -104,6 +147,12 @@ def inspect(case,result):
     actual='error' if 'error' in result else 'valid' if result['validation']['valid'] else 'invalid'
     if actual!=case['expect']:failures.append('verdict: expected '+case['expect']+', got '+actual)
     if 'error_text' in case and result.get('error')!=case['error_text']:failures.append('wrong operation error')
+    if 'invariant' in case:
+        issues=result['validation']['issues']
+        if any(i['id']=='not-supported.fhirpath' for i in issues):
+            failures.append('invariant skipped')
+        if (actual=='invalid') != any(i['id']=='inv.'+case['invariant'] for i in issues):
+            failures.append('wrong invariant verdict')
     if 'issue' in case:
         wanted=case['issue']
         if not any(i.get('path')==wanted['path'] and i.get('code')==wanted['code'] and i.get('severity') in ['error','fatal'] and wanted.get('message_contains','') in i.get('message','') for i in result.get('validation',{}).get('issues',[])):

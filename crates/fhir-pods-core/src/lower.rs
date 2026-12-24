@@ -74,6 +74,21 @@ fn find_slot<'p>(profile: &'p CompiledProfile, key: &'p str) -> Option<Target<'p
     // extension carrier of a scalar slot, or of a choice slot's concrete key,
     // placed verbatim
     let (prefix, leaf) = key.rsplit_once('.').map(|(p, l)| (Some(p), l)).unwrap_or((None, key));
+    // A profile can fix one Coding in a CodeableConcept without fixing
+    // its siblings, display, primitive carriers or the concept's text.
+    // Only accept these companion inputs beside a compiled fixed code.
+    if let Some(parent) = prefix {
+        if matches!(leaf, "text" | "_text" | "coding") && fixed_codings(profile, parent).next().is_some() {
+            return Some(Target {
+                key,
+                ty: match leaf {
+                    "coding" => "Coding",
+                    "text" => "string",
+                    _ => "Element",
+                },
+            });
+        }
+    }
     if let Some(bare) = leaf.strip_prefix('_') {
         let bare_key = match prefix {
             Some(p) => alloc::format!("{p}.{bare}"),
@@ -101,6 +116,11 @@ fn find_slot<'p>(profile: &'p CompiledProfile, key: &'p str) -> Option<Target<'p
             }
         }
     }
+    // A fixed Coding outside a CodeableConcept (AuditEvent.type,
+    // entity:patient.role, ...) may have additional host properties.
+    if direct_coding(profile, key) {
+        return Some(Target { key, ty: "Coding" });
+    }
     // a fixed leaf the profile gates behind an optional element (`action`
     // patterned but 0..1): giving it is how a host reaches the gate — the
     // value must then agree, which step 2 checks
@@ -108,6 +128,35 @@ fn find_slot<'p>(profile: &'p CompiledProfile, key: &'p str) -> Option<Target<'p
         return leaf_type(profile.resource_type, key).map(|ty| Target { key, ty });
     }
     None
+}
+
+pub(crate) fn direct_coding(profile: &CompiledProfile, path: &str) -> bool {
+    path.rsplit('.').next().is_some_and(|seg| unlabelled(seg) != "coding")
+        && profile.lowering.fixed.iter().any(|(p, _)| p.strip_suffix(".code") == Some(path))
+        && leaf_type(profile.resource_type, path) == Some("Coding")
+}
+
+/// Coding paths and their required identities under this exact labelled
+/// concept. A fixed code in another slice cannot claim this slice's data.
+pub(crate) fn fixed_codings<'a>(
+    profile: &CompiledProfile,
+    concept: &'a str,
+) -> impl Iterator<Item = (&'static str, &'static str, &'static str)> + 'a {
+    let fixed = profile.lowering.fixed;
+    fixed.iter().filter_map(move |&(path, code)| {
+        let parent = path.strip_suffix(".code")?;
+        let (base, segment) = parent.rsplit_once('.')?;
+        if base != concept || unlabelled(segment) != "coding" {
+            return None;
+        }
+        let (_, system) = fixed.iter().find(|(p, _)| p.strip_suffix(".system") == Some(parent))?;
+        Some((parent, *system, code))
+    })
+}
+
+pub(crate) fn identifies(item: &Node, system: &str, code: &str) -> bool {
+    item.member("system").and_then(Node::as_str) == Some(system)
+        && item.member("code").and_then(Node::as_str) == Some(code)
 }
 
 /// `value[x]` + `valueDateTime` → `dateTime`; `valueQuantity` → `Quantity`.
@@ -377,28 +426,7 @@ pub fn lower_with(
     ]);
     let mut instances: Vec<(String, usize)> = Vec::new();
 
-    // Which slices are live: the required ones, and any optional one an input reaches into.
-    let key_reaches = |slice: &str| {
-        members
-            .iter()
-            .any(|(k, _)| k.as_ref() == slice || (k.starts_with(slice) && k.as_bytes().get(slice.len()) == Some(&b'.')))
-    };
-    let active = |path: &str| -> bool {
-        let mut prefix = String::new();
-        for seg in path.split('.') {
-            if !prefix.is_empty() {
-                prefix.push('.');
-            }
-            prefix.push_str(seg);
-            if let Some((_, min)) = l.slices.iter().find(|(p, _)| *p == prefix) {
-                if *min == 0 && !key_reaches(&prefix) {
-                    return false;
-                }
-            }
-        }
-        true
-    };
-
+    let extensions: Vec<_> = l.extension_slots().collect();
     // 1. the host's inputs
     for (key, value) in members {
         // `meta` is the record's, all but its `profile` (the profile's):
@@ -426,6 +454,17 @@ pub fn lower_with(
             );
             continue;
         };
+        if let Some((slice, _)) = target.key.split_once('.') {
+            if extensions.iter().any(|(s, _)| s.path == slice) && members.iter().any(|(k, _)| k == slice) {
+                issues.push(
+                    Severity::Error,
+                    IssueType::Structure,
+                    key,
+                    alloc::format!("'{slice}' expects either a whole extension or child inputs, not both"),
+                );
+                continue;
+            }
+        }
         let repeats = base_repeats(profile.resource_type, target.key);
         let node = match (repeats, value) {
             (true, Value::Array(xs)) => {
@@ -492,7 +531,31 @@ pub fn lower_with(
             Some((p, l)) => (Some(p), l),
             None => (None, target.key),
         };
-        if leaf.contains(':') {
+        if target.ty == "Extension" && target.key.starts_with("extension:") {
+            // A whole Extension slot can repeat. Give each instance its
+            // own fixed URL, then append through the ordinary array path.
+            let fixed = extensions.iter().find(|(s, _)| s.path == target.key);
+            if let (Some((_, url)), Node::Array(items)) = (fixed, &mut node) {
+                if items.is_empty() {
+                    continue;
+                }
+                for item in items {
+                    if !matches!(item, Node::Object(_)) {
+                        issues.push(Severity::Error, IssueType::Value, key, "expected an extension object".into());
+                        continue;
+                    }
+                    let supplied = item.member_or_insert("url", Node::Str((*url).into()));
+                    if supplied.as_str() != Some(*url) {
+                        issues.push(
+                            Severity::Error,
+                            IssueType::Value,
+                            key,
+                            alloc::format!("'{key}.url' is fixed to '{url}' by the profile"),
+                        );
+                    }
+                }
+            }
+        } else if leaf.contains(':') {
             // a slice given as a whole (`identifier:ihi`): merge into that
             // slice's instance, so the profile's fixed leaves join it
             let instance = place(&mut root, target.key, profile.resource_type, &mut instances);
@@ -538,6 +601,86 @@ pub fn lower_with(
                 let target = holder.member_or_insert(leaf_name, Node::Null);
                 *target = node;
             }
+        }
+    }
+
+    // Only child inputs create labelled instances through place().
+    // Snapshot this before binding pass-through arrays. For a complete,
+    // absent or rejected whole slot, none of its fixed descendants
+    // should construct another extension, even a required nested slice.
+    let whole: Vec<_> = extensions
+        .iter()
+        .filter_map(|(s, _)| (!instances.iter().any(|(k, _)| k == s.path)).then_some(s.path))
+        .collect();
+    let in_whole_extension = |path: &str| whole.contains(&path.split('.').next().unwrap_or(path));
+
+    // Which slices are live: the required ones, and any optional one an input reaches into.
+    let key_reaches = |slice: &str| {
+        members
+            .iter()
+            .any(|(k, _)| k.as_ref() == slice || (k.starts_with(slice) && k.as_bytes().get(slice.len()) == Some(&b'.')))
+    };
+    let active = |path: &str| -> bool {
+        if in_whole_extension(path) {
+            return false;
+        }
+        let mut prefix = String::new();
+        for seg in path.split('.') {
+            if !prefix.is_empty() {
+                prefix.push('.');
+            }
+            prefix.push_str(seg);
+            if let Some((_, min)) = l.slices.iter().find(|(p, _)| *p == prefix) {
+                if *min == 0 && !key_reaches(&prefix) {
+                    return false;
+                }
+            }
+        }
+        true
+    };
+
+    // A required URL slice can already be present in the host's whole
+    // extension array. Bind its labelled path before placing fixed leaves
+    // so we do not append a second, value-less extension. Keep duplicates
+    // in the array for the profile's cardinality check.
+    for (path, url) in l.fixed {
+        let Some(slice) = path.strip_suffix(".url") else { continue };
+        let Some((field @ ("extension" | "modifierExtension"), label)) = slice.split_once(':') else { continue };
+        if label.contains('.') || instances.iter().any(|(key, _)| key == slice) {
+            continue;
+        }
+        if let Some(Node::Array(items)) = root.member(field) {
+            if let Some(i) = items.iter().position(|item| item.member("url").and_then(Node::as_str) == Some(*url)) {
+                instances.push((slice.into(), i));
+            }
+        }
+    }
+
+    // A supplied Coding may be in any position. Bind its fixed leaves
+    // to that same instance, leaving other codings and host labels intact.
+    for (key, _) in members {
+        let Some(concept) = key.strip_suffix(".coding") else { continue };
+        if in_whole_extension(concept) {
+            continue;
+        }
+        for (coding, system, code) in fixed_codings(profile, concept) {
+            let holder = place(&mut root, concept, profile.resource_type, &mut instances);
+            let Some(Node::Array(items)) = holder.member_mut("coding") else { continue };
+            let plain = coding.ends_with(".coding");
+            let index = items.iter().position(|item| identifies(item, system, code));
+            let i = match index {
+                Some(i) => i,
+                // An unlabelled pattern requires a matching instance, not
+                // a specific position. Reserve a new one instead of binding
+                // its leaves to the first unrelated coding in the array.
+                None if plain && active(coding) => {
+                    items.push(Node::Object(Vec::new()));
+                    items.len() - 1
+                }
+                None => continue,
+            };
+            let key = if plain { alloc::format!("{coding}:") } else { coding.into() };
+            instances.push((key, i));
         }
     }
 

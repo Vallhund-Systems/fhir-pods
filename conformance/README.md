@@ -5,6 +5,38 @@ validator test cases (`testcases.py`) are separate comparisons. Their inputs,
 terminology settings and denominators differ; agreement is not a blanket
 conformance claim. Run JVM steps one at a time and set `CARGO_BUILD_JOBS=2`.
 
+## US Core records
+
+With the pinned package cache and validator_cli.jar in place, run
+`JAVA_HOME=/opt/homebrew/opt/openjdk@17 CARGO_BUILD_JOBS=2 python3 conformance/us_core.py`.
+The lane reads all 174 US Core 6.1.0 declared example/profile pairs.
+Two more inputs cover the profiles without direct examples, PractitionerRole
+and generic Vital Signs. Each is validated, lifted and lowered. A separate
+export of the original checks declared US selection and verifies that no
+paths remain in export extras. Compare supplied fields with the exported
+content, allowing the terminology provider to fill missing displays and
+sliced arrays to change order. The 27 laboratory or imaging examples
+missing a performer must pass resource-only export unchanged and report
+the missing performer both when checking entry profiles without assembly
+and when requesting the IPS document. All 352 emitted resources must validate locally and
+in the release oracle. For the 18 examples of CarePlan, CareTeam, Goal,
+Encounter, ServiceRequest, Procedure and Patient, the lane also compares
+the same export via base slots, without a regional declaration. It checks
+the Patient example inside an IPS document locally. Each of its six
+demographic extension slots is also exercised separately for lowering,
+validation, lifting and export, including negative inputs and repetitions. Derived files stay
+under `target/us-core`.
+
+## Host episode definitions
+
+Run `JAVA_HOME=/opt/homebrew/opt/openjdk@17 CARGO_BUILD_JOBS=2 python3 conformance/episode_host.py`
+with the same cache. A private feature build and the release oracle load
+the same synthetic definitions. Each of the thirteen profiles must accept
+the coded extension, reject a nonmember, and reject the missing value.
+Pass `--wasm` to build the pod with `FEATURES=host-profiles` and verify
+the same 39 cases through the JS wrapper with the table loaded.
+See [the input guide](../docs/episode.md).
+
 ## Published base examples
 
 `base.py` is a regression gate over the JSON examples in

@@ -94,7 +94,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ("Observation.performer", super::intern::S7),
         ("Observation.specimen", &["http://hl7.org/fhir/StructureDefinition/Specimen"]),
         ("Observation.device", super::intern::S8),
-        ("Observation.hasMember", super::intern::S166),
+        ("Observation.hasMember", super::intern::S173),
         ("Observation.derivedFrom", super::intern::S15),
     ],
     deferred: &[
@@ -117,6 +117,14 @@ pub static LOWERING: Lowering = Lowering {
         ("category:anatomicRegionOfInterest.coding", 0),
     ],
     slots: &[
+        Slot {
+            path: "extension:bodyStructure",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
         Slot { path: "status", ty: "code", choices: &[], min: 1, max: Max::Bounded(1), must_support: false },
         Slot { path: "code", ty: "CodeableConcept", choices: &[], min: 1, max: Max::Bounded(1), must_support: false },
         Slot { path: "subject", ty: "Reference", choices: &[], min: 1, max: Max::Bounded(1), must_support: false },

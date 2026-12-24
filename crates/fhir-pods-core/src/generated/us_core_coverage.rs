@@ -20,7 +20,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "Coverage.costToBeneficiary.exception.type", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Coverage.costToBeneficiary.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Coverage.costToBeneficiary.type", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "Coverage.costToBeneficiary.value[x]", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S72, patterns: &[] },
+        ElementConstraint { path: "Coverage.costToBeneficiary.value[x]", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S74, patterns: &[] },
         ElementConstraint { path: "Coverage.dependent", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Coverage.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Coverage.implicitRules", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -104,10 +104,10 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("Coverage.policyHolder", super::intern::S73),
-        ("Coverage.subscriber", super::intern::S50),
+        ("Coverage.policyHolder", super::intern::S75),
+        ("Coverage.subscriber", super::intern::S51),
         ("Coverage.beneficiary", &["http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"]),
-        ("Coverage.payor", super::intern::S74),
+        ("Coverage.payor", super::intern::S76),
         ("Coverage.contract", &["http://hl7.org/fhir/StructureDefinition/Contract"]),
     ],
     deferred: &[
@@ -161,5 +161,20 @@ pub static LOWERING: Lowering = Lowering {
         Slot { path: "class:group.name", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
         Slot { path: "class:plan.value", ty: "string", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "class:plan.name", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
+        Slot { path: "policyHolder", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "subscriber", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "dependent", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "order", ty: "positiveInt", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "network", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot {
+            path: "costToBeneficiary",
+            ty: "BackboneElement",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
+            must_support: false,
+        },
+        Slot { path: "subrogation", ty: "boolean", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "contract", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
     ],
 };

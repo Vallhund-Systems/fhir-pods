@@ -214,6 +214,13 @@ fn a_declared_profile_settles_the_choice_and_content_no_slot_takes_is_named() {
     let e = v.export("us", format!(r#"{{"resources":[{obs}],"document":false}}"#).as_bytes()).unwrap();
     let o = &e.resources[0];
     assert_eq!(o.profile.unwrap().url, "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab");
+    assert!(o.also.is_none() && o.also_missing.is_empty());
+    assert!(o.validation.is_valid(), "{}", wire::report(&o.validation));
+    assert!(!o.resource.contains("Observation-results-laboratory-pathology-uv-ips"));
+    assert_eq!(o.carried, ["bodySite"]);
+    let patient = record(&v).remove(0);
+    let e = v.export("us", inputs(&[patient, obs.into()], "").as_bytes()).unwrap();
+    let o = &e.resources[1];
     // the region's document (the IPS) asks its Results entries for the IPS
     // laboratory profile too: declared beside US Core's, verified, and what
     // it requires that the record lacks is named — the IPS wants a performer
@@ -283,7 +290,12 @@ fn a_record_that_contradicts_the_profiles_fixed_content_goes_out_as_given_and_sa
         "component":[{"code":{"coding":[{"system":"http://loinc.org","code":"8480-6"}]},"valueQuantity":{"value":16.1,"unit":"kPa","system":"http://unitsofmeasure.org","code":"kPa"}},
                      {"code":{"coding":[{"system":"http://loinc.org","code":"8462-4"}]},"valueQuantity":{"value":10.5,"unit":"kPa","system":"http://unitsofmeasure.org","code":"kPa"}}]}"#;
     for region in ["au", "us", "ips"] {
-        let e = v.export(region, format!(r#"{{"resources":[{kpa}],"document":false}}"#).as_bytes()).unwrap();
+        let e = v
+            .export(
+                region,
+                format!(r#"{{"resources":[{kpa}],"document":false,"checkDocumentProfiles":true}}"#).as_bytes(),
+            )
+            .unwrap();
         let r = &e.resources[0];
         assert!(r.profile.is_none(), "{region}: re-profiled a kPa pressure as {:?}", r.profile.map(|p| p.name));
         let note = r.note.as_deref().unwrap();
@@ -325,8 +337,13 @@ fn what_no_slot_takes_is_carried_not_dropped_and_what_cannot_be_is_named() {
         );
     assert!(v.validate(rich.as_bytes()).is_valid(), "{}", wire::report(&v.validate(rich.as_bytes())));
     for region in ["au", "us", "ips"] {
-        let e =
-            v.export_with(region, format!(r#"{{"resources":[{rich}],"document":false}}"#).as_bytes(), &table).unwrap();
+        let e = v
+            .export_with(
+                region,
+                format!(r#"{{"resources":[{rich}],"document":false,"checkDocumentProfiles":true}}"#).as_bytes(),
+                &table,
+            )
+            .unwrap();
         let r = &e.resources[0];
         assert!(r.profile.is_some(), "{region}: {:?}", r.note);
         let out = &r.resource;
@@ -427,7 +444,12 @@ fn a_primitive_carrier_on_a_choice_and_a_contained_performer_survive_re_profilin
             r##""effectiveDateTime":"2026-09-20T08:00:00+10:00","_effectiveDateTime":{"extension":[{"url":"http://example.org/ext/precision","valueString":"approx"}]},"contained":[{"resourceType":"Practitioner","id":"pr","name":[{"family":"Who"}]}],"performer":[{"reference":"#pr"}]"##,
         );
     for region in ["au", "us", "ips"] {
-        let e = v.export(region, format!(r#"{{"resources":[{bp}],"document":false}}"#).as_bytes()).unwrap();
+        let e = v
+            .export(
+                region,
+                format!(r#"{{"resources":[{bp}],"document":false,"checkDocumentProfiles":true}}"#).as_bytes(),
+            )
+            .unwrap();
         let r = &e.resources[0];
         assert!(r.profile.is_some(), "{region}: {:?}", r.note);
         assert!(r.resource.contains(r#""_effectiveDateTime":{"extension""#), "{region}: {}", r.resource);
@@ -514,5 +536,58 @@ fn the_same_record_speaks_the_united_kingdom_canada_and_new_zealand() {
             assert!(patient.resource.contains(kept), "{region} lost {kept}: {}", patient.resource);
         }
         assert!(patient.extras.is_empty(), "{region}: {:?}", patient.extras);
+    }
+}
+
+#[test]
+fn document_entry_checks_can_run_without_assembly_in_every_region() {
+    let v = Validator::new();
+    let records = record(&v);
+    for region in ["au", "us", "uk", "ca", "nz", "ips"] {
+        let export = |extra| v.export(region, inputs(&records, extra).as_bytes()).unwrap();
+        let plain = export(r#","document":false"#);
+        let checked = export(r#","document":false,"checkDocumentProfiles":true"#);
+        let assembled = export(r#","document":true,"checkDocumentProfiles":false"#);
+        assert!(plain.document.is_none() && checked.document.is_none() && assembled.document.is_some());
+        for ((own, entry), document) in plain.resources.iter().zip(&checked.resources).zip(&assembled.resources) {
+            assert!(own.also.is_none() && own.also_missing.is_empty());
+            if let Some(profile) = own.profile {
+                assert!(plain.region.prefixes.iter().any(|p| profile.url.starts_with(p)), "{region} {}", profile.url);
+            }
+            assert_eq!(entry.profile, document.profile, "{region}");
+            assert_eq!(entry.also, document.also, "{region}");
+            assert_eq!(entry.resource, document.resource, "{region}");
+            assert_eq!(entry.also_missing, document.also_missing);
+        }
+    }
+}
+
+#[test]
+fn us_resources_only_can_opt_into_ips_fallback_and_second_profiles() {
+    let v = Validator::new();
+    for ty in ["MedicationStatement", "DeviceUseStatement", "Flag", "Immunization", "Condition"] {
+        let source = if ty == "Condition" { record(&v)[3].clone() } else { format!(r#"{{"resourceType":"{ty}"}}"#) };
+        let run = |check| {
+            v.export(
+                "us",
+                format!(r#"{{"resources":[{source}],"document":false,"checkDocumentProfiles":{check}}}"#).as_bytes(),
+            )
+            .unwrap()
+        };
+        let plain = run(false);
+        let checked = run(true);
+        let (own, entry) = (&plain.resources[0], &checked.resources[0]);
+        assert_eq!(own.resource_type, ty);
+        assert!(own.also.is_none() && checked.document.is_none());
+        let ips = if matches!(ty, "Condition" | "Immunization") {
+            assert!(own.profile.unwrap().url.contains("/us/core/"));
+            assert_eq!(entry.profile, own.profile);
+            entry.also
+        } else {
+            assert!(own.profile.is_none() && own.note.is_some());
+            assert_eq!(own.resource, source);
+            entry.profile
+        };
+        assert!(ips.unwrap().url.contains("/uv/ips/"), "{ty}");
     }
 }

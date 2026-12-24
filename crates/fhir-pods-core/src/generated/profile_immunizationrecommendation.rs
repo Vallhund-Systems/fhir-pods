@@ -59,7 +59,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     references: &[
         ("ImmunizationRecommendation.patient", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-patient"]),
         ("ImmunizationRecommendation.authority", &["http://hl7.org/fhir/ca/baseline/StructureDefinition/profile-organization"]),
-        ("ImmunizationRecommendation.recommendation.supportingImmunization", super::intern::S256),
+        ("ImmunizationRecommendation.recommendation.supportingImmunization", super::intern::S266),
     ],
     deferred: &[
         ("ImmunizationRecommendation.recommendation.vaccineCode.coding", "Generic", "its discriminator (pattern on system, pattern on code) is outside the compiler's support"),
@@ -82,5 +82,7 @@ pub static LOWERING: Lowering = Lowering {
             max: Max::Star,
             must_support: true,
         },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "authority", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
     ],
 };

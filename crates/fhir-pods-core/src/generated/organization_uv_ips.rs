@@ -59,5 +59,12 @@ pub static LOWERING: Lowering = Lowering {
         Slot { path: "name", ty: "string", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "telecom", ty: "ContactPoint", choices: &[], min: 0, max: Max::Star, must_support: true },
         Slot { path: "address", ty: "Address", choices: &[], min: 0, max: Max::Star, must_support: true },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "active", ty: "boolean", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "type", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "alias", ty: "string", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "partOf", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "contact", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "endpoint", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
     ],
 };

@@ -21,7 +21,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "AllergyIntolerance.language", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "AllergyIntolerance.lastOccurrence", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "AllergyIntolerance.meta", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "AllergyIntolerance.onset[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S62, patterns: &[] },
+        ElementConstraint { path: "AllergyIntolerance.onset[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S64, patterns: &[] },
         ElementConstraint { path: "AllergyIntolerance.patient", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "AllergyIntolerance.patient.display", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "AllergyIntolerance.patient.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -96,9 +96,17 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
 
 /// How to build a resource for this profile (see `compiled::Lowering`).
 pub static LOWERING: Lowering = Lowering {
-    fixed: &[("extension:abatement.url", "http://hl7.org/fhir/StructureDefinition/allergyintolerance-abatement|5.3.0")],
+    fixed: &[("extension:abatement.url", "http://hl7.org/fhir/StructureDefinition/allergyintolerance-abatement")],
     slices: &[("extension:abatement", 0), ("onsetDateTime", 0)],
     slots: &[
+        Slot {
+            path: "extension:abatement",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
         Slot {
             path: "clinicalStatus",
             ty: "CodeableConcept",
@@ -113,12 +121,36 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "onset[x]",
             ty: "choice",
-            choices: super::intern::S70,
+            choices: super::intern::S65,
             min: 0,
             max: Max::Bounded(1),
             must_support: true,
         },
         Slot { path: "onsetDateTime", ty: "dateTime", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
         Slot { path: "reaction", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: true },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot {
+            path: "verificationStatus",
+            ty: "CodeableConcept",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot { path: "category", ty: "code", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "criticality", ty: "code", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "encounter", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "recordedDate", ty: "dateTime", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "recorder", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "asserter", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot {
+            path: "lastOccurrence",
+            ty: "dateTime",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot { path: "note", ty: "Annotation", choices: &[], min: 0, max: Max::Star, must_support: false },
     ],
 };

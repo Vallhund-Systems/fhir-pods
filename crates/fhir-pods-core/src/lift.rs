@@ -14,10 +14,11 @@
 //!
 //! `lower(lift(r))` is a resource that validates like `r` did: the
 //! conformance harness holds every corpus example to that.
+use alloc::collections::BTreeSet;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
-use crate::compiled::{CompiledProfile, Discriminator, Slice};
+use crate::compiled::{CompiledProfile, Discriminator, Max, Slice};
 use crate::document::{Document, Parsed, TreeDoc};
 use crate::json::Value;
 use crate::node::Node;
@@ -129,7 +130,14 @@ fn is_repeating(resource_type: &'static str, element: &str) -> bool {
         if i + 1 == segs.len() {
             return typing::repeats(c, seg);
         }
-        ctx = typing::child(c, seg).map(|ch| ch.ctx);
+        // Primitive extensions live under the separate _field carrier.
+        // Walking the logical field's extension slices as JSON arrays
+        // would create a second, invalid field when only _field exists.
+        let Some(child) = typing::child(c, seg) else { return false };
+        if crate::document::is_primitive(child.ty) {
+            return false;
+        }
+        ctx = Some(child.ctx);
     }
     false
 }
@@ -172,13 +180,13 @@ fn in_slice(slice: &Slice, inst: &TreeDoc<'_, '_>, tx: &dyn TerminologyProvider)
 /// slices under the same element, so an unlabelled repeating slot takes
 /// only the items none of them claims and a slice instance is never lifted
 /// twice.
-fn extract(
-    doc: &TreeDoc<'_, '_>,
+fn select<'v, 'a>(
+    doc: &TreeDoc<'v, 'a>,
     profile: &CompiledProfile,
     path: &str,
     sibling_slices: &[&str],
     tx: &dyn TerminologyProvider,
-) -> Option<Node> {
+) -> Option<(Vec<TreeDoc<'v, 'a>>, bool)> {
     let mut nodes: Vec<TreeDoc<'_, '_>> = alloc::vec![*doc];
     let mut element = String::new();
     let segs: Vec<&str> = path.split('.').collect();
@@ -205,6 +213,8 @@ fn extract(
             Some(l) => {
                 let slice = find_slice(profile, &element, l)?;
                 next.retain(|inst| in_slice(slice, inst, tx));
+                // One labelled input addresses one slice instance.
+                next.truncate(1);
                 if next.is_empty() {
                     return None;
                 }
@@ -219,13 +229,33 @@ fn extract(
                 if next.is_empty() {
                     return None;
                 }
-                return Some(Node::Array(next.iter().map(|inst| Node::from_value(inst.value())).collect()));
+                return Some((next, true));
             }
             None => {}
         }
         nodes = next;
     }
-    nodes.first().map(|n| Node::from_value(n.value()))
+    nodes.truncate(1);
+    Some((nodes, false))
+}
+
+/// Only taking a slot claims its instances. Probing for a missing
+/// value, a conflict or a discriminator must leave coverage unchanged.
+fn extract(
+    doc: &TreeDoc<'_, '_>,
+    profile: &CompiledProfile,
+    path: &str,
+    siblings: &[&str],
+    tx: &dyn TerminologyProvider,
+    covered: &mut BTreeSet<usize>,
+) -> Option<Node> {
+    let (nodes, array) = select(doc, profile, path, siblings, tx)?;
+    covered.extend(nodes.iter().map(Document::identity));
+    if array {
+        Some(Node::Array(nodes.iter().map(|n| Node::from_value(n.value())).collect()))
+    } else {
+        Some(Node::from_value(nodes.first()?.value()))
+    }
 }
 
 fn unlabelled(path: &str) -> String {
@@ -253,17 +283,50 @@ pub fn lift_with(
     let scoped = crate::terminology_context::ResourceProvider::for_document(tx, doc);
     let tx = scoped.as_ref().map_or(tx, |provider| provider as &dyn TerminologyProvider);
     let mut inputs: Vec<(String, Node)> = Vec::new();
-    let mut covered: Vec<String> = Vec::new(); // unlabelled paths a slot, a fixed leaf or a pass-through covers
+    // Coverage belongs to a JSON instance, not a schema path shared
+    // by every repetition. Identities are local to this parsed document.
+    let mut covered = BTreeSet::new();
     let mut missing: Vec<&'static str> = Vec::new();
 
+    // Split whole extension slots out of the pass-through array once.
+    // Keep other extensions and every repetition, even on invalid input.
+    let extensions: Vec<_> = profile.lowering.extension_slots().collect();
+    let in_whole_extension = |path: &str| {
+        let root = path.split('.').next().unwrap_or(path);
+        extensions.iter().any(|(s, _)| s.path == root)
+    };
     for key in PASS_THROUGH {
-        if let Some(v) = extract(doc, profile, key, &[], tx) {
+        if *key == "extension" && !extensions.is_empty() {
+            let mut groups: Vec<(&str, Vec<Node>)> = Vec::new();
+            for item in doc.child_instances("extension") {
+                covered.insert(item.identity());
+                let path = extensions
+                    .iter()
+                    .find(|(_, url)| item.scalars("$this.url").contains(url))
+                    .map_or("extension", |(slot, _)| slot.path);
+                let value = Node::from_value(item.value());
+                if let Some((_, items)) = groups.iter_mut().find(|(k, _)| *k == path) {
+                    items.push(value);
+                } else {
+                    groups.push((path, alloc::vec![value]));
+                }
+            }
+            for (slot, _) in &extensions {
+                let count = groups.iter().find(|(k, _)| *k == slot.path).map_or(0, |(_, items)| items.len());
+                if count < slot.min as usize {
+                    missing.push(slot.path);
+                }
+            }
+            for (path, mut items) in groups {
+                let single = extensions.iter().any(|(slot, _)| slot.path == path && slot.max == Max::Bounded(1));
+                let value = if single && items.len() == 1 { items.remove(0) } else { Node::Array(items) };
+                inputs.push((path.into(), value));
+            }
+            continue;
+        }
+        if let Some(v) = extract(doc, profile, key, &[], tx, &mut covered) {
             inputs.push((String::from(*key), v));
         }
-        covered.push(String::from(*key));
-    }
-    for key in NOT_DATA {
-        covered.push(String::from(*key));
     }
     if let Some(Value::Object(meta)) = doc.instances("$this.meta").first().map(|m| m.value()) {
         let rest: Vec<(String, Node)> = meta
@@ -291,15 +354,12 @@ pub fn lift_with(
         }
         gate
     };
-    for (path, _) in profile.lowering.fixed {
-        let plain = unlabelled(path);
-        // a fixed coding's display is the seam's (filled at lowering), not the record's
-        if let Some(coding) = plain.strip_suffix(".code") {
-            covered.push(alloc::format!("{coding}.display"));
-        }
-        covered.push(plain);
-    }
     for slot in profile.lowering.slots {
+        // The whole object already includes every nested value. Child
+        // constraints are validated on the instance, not separate inputs.
+        if in_whole_extension(slot.path) {
+            continue;
+        }
         let keys: Vec<String> = if slot.ty == "choice" {
             let prefix = slot.path.rsplit_once('.').map(|(p, _)| alloc::format!("{p}.")).unwrap_or_default();
             slot.choices.iter().map(|c| alloc::format!("{prefix}{c}")).collect()
@@ -336,8 +396,7 @@ pub fn lift_with(
             // Only a slot actually extracted whole covers its subtree. A
             // composite represented by child slots can still carry other
             // content (Quantity.comparator, extensions, primitive carriers).
-            covered.push(unlabelled(key));
-            if let Some(v) = extract(doc, profile, key, &siblings, tx) {
+            if let Some(v) = extract(doc, profile, key, &siblings, tx, &mut covered) {
                 inputs.push((key.clone(), v));
                 found = true;
             }
@@ -345,8 +404,7 @@ pub fn lift_with(
             let (parent, leaf) = key.rsplit_once('.').unwrap_or(("", key));
             let ext_key =
                 if parent.is_empty() { alloc::format!("_{leaf}") } else { alloc::format!("{parent}._{leaf}") };
-            covered.push(unlabelled(&ext_key));
-            if let Some(v) = extract(doc, profile, &ext_key, &[], tx) {
+            if let Some(v) = extract(doc, profile, &ext_key, &[], tx, &mut covered) {
                 inputs.push((ext_key, v));
                 found = true;
             }
@@ -354,7 +412,7 @@ pub fn lift_with(
         if !found && slot.min >= 1 {
             // an unlabelled slot whose instances its slices claimed (`subtype`
             // beside `subtype:anyRead`): the element is there, in the slices
-            if !slot.path.contains(':') && siblings.iter().any(|sl| extract(doc, profile, sl, &[], tx).is_some()) {
+            if !slot.path.contains(':') && siblings.iter().any(|sl| select(doc, profile, sl, &[], tx).is_some()) {
                 continue;
             }
             // a labelled slot whose slice the profile does not compile (the
@@ -364,7 +422,7 @@ pub fn lift_with(
                 let label = slot.path.split(':').nth(1).map(|r| r.split('.').next().unwrap_or(r)).unwrap_or("");
                 find_slice(profile, &element, label).is_none()
             });
-            if label_unresolved && keys.iter().any(|k| extract(doc, profile, &unlabelled(k), &[], tx).is_some()) {
+            if label_unresolved && keys.iter().any(|k| select(doc, profile, &unlabelled(k), &[], tx).is_some()) {
                 continue;
             }
             // a slot behind an optional gate (`agent:user.who` when no user was
@@ -379,10 +437,124 @@ pub fn lift_with(
         }
     }
 
+    // A fixed code covers only its identity. Reuse the labelled parent
+    // selected by the profile, never an array position from a flattened
+    // path. Keep user data on the actual slice even when another slice
+    // has a whole-element slot, or an unclaimed sibling is named whole.
+    let mut concepts = Vec::new();
+    let mut concept_codings = Vec::new();
+    for &(path, _) in profile.lowering.fixed {
+        if in_whole_extension(path) {
+            continue;
+        }
+        let Some(parent) = path.strip_suffix(".code") else { continue };
+        if crate::lower::direct_coding(profile, parent) {
+            let Some((nodes, array)) = select(doc, profile, parent, &[], tx) else { continue };
+            // A direct Coding can itself repeat (AuditEvent.subtype).
+            // Claim the matching instance only. Other items remain extras.
+            let fixed = profile.lowering.fixed;
+            let Some(item) = nodes.iter().find(|n| {
+                !array
+                    || fixed.iter().all(|(p, expected)| {
+                        p.rsplit_once('.').is_none_or(|(base, field)| {
+                            base != parent || n.child_instances(field).iter().any(|v| v.as_scalar() == Some(*expected))
+                        })
+                    })
+            }) else {
+                continue;
+            };
+            if !covered.insert(item.identity()) {
+                continue;
+            }
+            let has_data = matches!(item.value(), Value::Object(fields) if fields.iter().any(|(key, _)|
+                !fixed.iter().any(|(p, _)| p.rsplit_once('.') == Some((parent, key.as_ref())))));
+            // An existing input can already activate this fixed Coding.
+            // Passing it again through a Coding slot would add a display
+            // to an identity-only value during the round trip.
+            let opens_gate = gate_of(parent).is_some_and(|gate| {
+                !inputs.iter().any(|(k, _)| k == gate || k.strip_prefix(gate).is_some_and(|r| r.starts_with('.')))
+            });
+            if has_data || opens_gate {
+                inputs.push((parent.into(), Node::from_value(item.value())));
+            }
+            continue;
+        }
+        let Some((concept, segment)) = parent.rsplit_once('.') else { continue };
+        if segment.split(':').next() != Some("coding") || concepts.contains(&concept) {
+            continue;
+        }
+        concepts.push(concept);
+        let fixed: Vec<_> = crate::lower::fixed_codings(profile, concept).collect();
+        if fixed.is_empty()
+            || inputs.iter().any(|(key, _)| {
+                key == concept || concept.strip_prefix(key.as_str()).is_some_and(|r| r.starts_with('.'))
+            })
+        {
+            continue;
+        }
+        let Some((nodes, false)) = select(doc, profile, concept, &[], tx) else { continue };
+        let Some(source) = nodes.first() else { continue };
+        if covered.contains(&source.identity()) {
+            continue;
+        }
+        let value = Node::from_value(source.value());
+        let coding_path = alloc::format!("{concept}.coding");
+        // A labelled parent scopes both the text and any extra codings.
+        // Unlabelled top-level extras already have precise paths, e.g.
+        // code.coding[1], that export carries separately.
+        if concept.contains(':') {
+            for name in ["text", "_text"] {
+                let key = alloc::format!("{concept}.{name}");
+                if let Some(v) = value.member(name) {
+                    if !inputs.iter().any(|(k, _)| *k == key) {
+                        covered.extend(source.child_instances(name).iter().map(Document::identity));
+                        inputs.push((key, v.clone()));
+                    }
+                }
+            }
+        }
+        let Some(Node::Array(items)) = value.member("coding") else { continue };
+        if inputs.iter().any(|(k, _)| *k == coding_path) {
+            continue;
+        }
+        let mut keep = Vec::new();
+        let mut needs_input = false;
+        concept_codings.push(coding_path.clone());
+        let mut seen = BTreeSet::new();
+        for (item, original) in items.iter().zip(source.child_instances("coding")) {
+            let identity = fixed.iter().find(|(_, system, code)| crate::lower::identifies(item, system, code));
+            if let Some((fixed_path, system, code)) = identity {
+                // An optional fixed slice is not reconstructed by default.
+                // Preserve it even when it consists of the identity alone.
+                needs_input |= gate_of(fixed_path).is_some() || !seen.insert(*fixed_path);
+
+                if let Node::Object(fields) = item {
+                    needs_input |= fields.iter().any(|(k, v)| match k.as_str() {
+                        "code" | "system" => false,
+                        "display" => tx.display(system, code).as_deref() != v.as_str(),
+                        _ => true,
+                    });
+                }
+            } else if concept.contains(':') {
+                needs_input = true;
+            } else {
+                continue;
+            }
+            covered.insert(original.identity());
+            keep.push(item.clone());
+        }
+        if needs_input {
+            inputs.push((coding_path.clone(), Node::Array(keep)));
+        }
+    }
+
     // a fixed leaf behind an optional gate that the record carries, when no
     // slot input opens that gate (`action` of an audit record): lifted as
     // itself, so lowering the inputs opens the gate again
     for (path, value) in profile.lowering.fixed {
+        if in_whole_extension(path) {
+            continue;
+        }
         let Some(gate) = gate_of(path) else { continue };
         // a gate with slots of its own (an NPI identifier's value) is opened by
         // those; only a gate holding nothing but fixed leaves needs the leaf
@@ -394,109 +566,50 @@ pub fn lift_with(
         if gate.contains(':') || has_slots || reached {
             continue;
         }
-        if let Some(v) = extract(doc, profile, path, &[], tx) {
-            let agrees = matches!(&v, Node::Str(s) if s == value)
-                || matches!(&v, Node::Bool(b) if b.to_string() == *value)
-                || matches!(&v, Node::Number(n) if n == value);
-            if agrees {
-                inputs.push((path.to_string(), v));
+        if let Some((nodes, false)) = select(doc, profile, path, &[], tx) {
+            if let Some(n) = nodes.first().filter(|n| n.as_scalar() == Some(*value)) {
+                inputs.push((path.to_string(), Node::from_value(n.value())));
             }
         }
     }
 
-    // the record's own values at the profile's fixed leaves, where they disagree
+    // A fixed leaf covers a value only on the actual selected instance
+    // and when lowering will write it. Array patterns have no single
+    // conflicting instance. Coding arrays already matched by identity.
     let mut conflicts = Vec::new();
-    for (path, value) in profile.lowering.fixed {
-        // a leaf fixed under an unlabelled repeating element (a pattern on
-        // `code.coding`: some coding must carry it) is one instance's; the
-        // record's other instances are its own, and lowering adds the
-        // profile's — only a single-valued place, or a slice's own
-        // instance, can disagree
+    let mut fixed = Vec::new();
+    for &(path, expected) in profile.lowering.fixed {
+        if in_whole_extension(path) {
+            continue;
+        }
+        let active = gate_of(path).is_none_or(|gate| {
+            inputs.iter().any(|(k, _)| k == gate || k.strip_prefix(gate).is_some_and(|r| r.starts_with('.')))
+        });
+        if active {
+            fixed.push(unlabelled(path));
+        }
+        let Some((nodes, false)) = select(doc, profile, path, &[], tx) else { continue };
+        let Some(n) = nodes.first() else { continue };
+        let Some(given) = n.as_scalar() else { continue };
+        if given == expected {
+            // The system of an unrelated coding can match even when
+            // its code differs. Only claim the matched pair above.
+            let matched_by_pair =
+                concept_codings.iter().any(|p| path.strip_prefix(p).is_some_and(|r| r.starts_with(['.', ':'])));
+            if active && !matched_by_pair {
+                covered.insert(n.identity());
+            }
+            continue;
+        }
         let parent = path.rsplit_once('.').map(|(p, _)| p).unwrap_or("");
         let last = parent.rsplit('.').next().unwrap_or("");
         if !parent.is_empty() && !last.contains(':') && is_repeating(profile.resource_type, &unlabelled(parent)) {
             continue;
         }
-        if let Some(v) = extract(doc, profile, path, &[], tx) {
-            let agrees = matches!(&v, Node::Str(s) if s == value)
-                || matches!(&v, Node::Bool(b) if b.to_string() == *value)
-                || matches!(&v, Node::Number(n) if n == value);
-            if !agrees && !matches!(v, Node::Array(_) | Node::Object(_)) {
-                conflicts.push(Conflict { path, given: v.to_json().trim_matches('"').to_string(), fixed: value });
-            }
-        }
+        conflicts.push(Conflict { path, given: given.into(), fixed: expected });
     }
-
-    // what the record carries that nothing above covers
     let mut extras = Vec::new();
-    if let Value::Object(kvs) = doc.value() {
-        walk_extras(kvs, "", &covered, &mut extras);
-    }
-    // an item of a repeating element the profile slices or fixes into that
-    // no slice claims and no unlabelled slot takes: the profile's content
-    // covers the element's paths, not this instance
-    for element in fixed_or_sliced_arrays(profile) {
-        let unlabelled_slot =
-            profile.lowering.slots.iter().any(|s| unlabelled(s.path) == element && !s.path.contains(':'));
-        if unlabelled_slot {
-            continue;
-        }
-        let slices: Vec<&Slice> = profile
-            .slicings
-            .iter()
-            .filter(|sl| sl.path == alloc::format!("{}.{element}", profile.resource_type))
-            .flat_map(|sl| sl.slices.iter())
-            .collect();
-        // a slice the lowering table names but the slicing does not compile
-        // (its discriminator is beyond the compiler): its instances cannot
-        // be told from the record's — nothing is claimed unclaimed here
-        let uncompiled_label = profile
-            .lowering
-            .slots
-            .iter()
-            .map(|s| s.path)
-            .chain(profile.lowering.slices.iter().map(|(p, _)| *p))
-            .filter_map(|p| p.strip_prefix(element.as_str()).and_then(|r| r.strip_prefix(':')))
-            .map(|r| r.split('.').next().unwrap_or(r))
-            .any(|label| !slices.iter().any(|sl| sl.name == label));
-        if uncompiled_label {
-            continue;
-        }
-        // the fixed groups the element's own pattern supplies (`code.coding`
-        // with a fixed system + code: one instance is the profile's)
-        let own_fixed = profile
-            .lowering
-            .fixed
-            .iter()
-            .filter(|(p, _)| p.rsplit_once('.').is_some_and(|(parent, _)| *parent == element))
-            .count()
-            > 0;
-        let items = doc.instances(&alloc::format!("$this.{element}"));
-        let mut claimed = 0usize;
-        for (i, inst) in items.iter().enumerate() {
-            if slices.iter().any(|sl| in_slice(sl, inst, tx)) {
-                continue;
-            }
-            if own_fixed && claimed == 0 {
-                // the one instance the element's own fixed leaves describe
-                let carries = profile.lowering.fixed.iter().all(|(p, v)| {
-                    p.rsplit_once('.').is_none_or(|(parent, leaf)| {
-                        parent != element || inst.scalars(&alloc::format!("$this.{leaf}")).contains(v)
-                    })
-                });
-                if carries {
-                    claimed += 1;
-                    continue;
-                }
-            }
-            extras.push(alloc::format!("{element}[{i}]"));
-        }
-    }
-    // an item named whole (`identifier[0]`) is not also named by its parts
-    // (`identifier.value`): the parts the walk found belong to it
-    let whole: Vec<String> =
-        extras.iter().filter_map(|e| e.rsplit_once('[').map(|(el, _)| alloc::format!("{el}."))).collect();
-    extras.retain(|e| !whole.iter().any(|w| e.starts_with(w.as_str())));
+    walk_extras(doc.value(), "", "", &covered, &fixed, &mut extras);
     extras.sort();
     extras.dedup();
 
@@ -515,68 +628,60 @@ pub fn lift_with(
     Ok(Lifted { inputs, validation, missing, extras, conflicts })
 }
 
-/// The repeating elements (unlabelled, resource-relative) the profile
-/// slices or has fixed leaves directly beneath — where an instance the
-/// profile does not describe is the record's and must be named.
-fn fixed_or_sliced_arrays(profile: &CompiledProfile) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    for s in profile.slicings {
-        if let Some(rel) = s.path.strip_prefix(profile.resource_type).and_then(|r| r.strip_prefix('.')) {
-            if is_repeating(profile.resource_type, rel) && !out.iter().any(|o| o == rel) {
-                out.push(rel.to_string());
-            }
-        }
-    }
-    for (path, _) in profile.lowering.fixed {
-        let Some((parent, _)) = path.rsplit_once('.') else { continue };
-        let plain = unlabelled(parent);
-        if plain == parent && is_repeating(profile.resource_type, &plain) && !out.contains(&plain) {
-            out.push(plain);
-        }
-    }
-    out
-}
-
-/// Element paths under `kvs` (at `prefix`) that no covered path reaches:
-/// a member is covered when a covered path equals it or lies below it, or
-/// when it lies below a covered path (the whole subtree is a slot).
+/// Return whether this subtree contributed data. Keep both the FHIR
+/// element path and the concrete path through its parent arrays. An
+/// unclaimed item is named whole, without hiding a sibling's extra fields.
 fn walk_extras(
-    kvs: &[(alloc::borrow::Cow<'_, str>, Value<'_>)],
-    prefix: &str,
-    covered: &[String],
+    value: &Value<'_>,
+    path: &str,
+    indexed: &str,
+    covered: &BTreeSet<usize>,
+    fixed: &[String],
     out: &mut Vec<String>,
-) {
-    for (key, value) in kvs {
-        // A fixed primitive covers its value, not its extension carrier.
-        // Carriers extracted for variable slots have their own covered paths.
-        let path = if prefix.is_empty() { key.to_string() } else { alloc::format!("{prefix}.{key}") };
-        let exact_or_below = covered.iter().any(|c| *c == path || path.starts_with(&alloc::format!("{c}.")));
-        if exact_or_below {
-            continue;
-        }
-        // a member is the record's, whole, unless something under it is
-        // covered — and a fixed extension url under it (`gender.extension:x.url`,
-        // `name.extension:y.url`) covers only that extension, not the
-        // member's own value: a `gender`, a `name`, a `birthDate` the profile
-        // merely decorates are the record's
-        let prefix = alloc::format!("{path}.");
-        let ancestor = covered.iter().any(|c| {
-            c.strip_prefix(&prefix).is_some_and(|rest| rest != "extension" && !rest.starts_with("extension."))
-        });
-        if !ancestor {
-            out.push(path);
-            continue;
-        }
-        let items: Vec<&Value<'_>> = match value {
-            Value::Array(xs) => xs.iter().collect(),
-            v => alloc::vec![v],
-        };
-        for item in items {
-            if let Value::Object(inner) = item {
-                walk_extras(inner, &path, covered, out);
+) -> bool {
+    if covered.contains(&(value as *const Value<'_> as usize)) {
+        return true;
+    }
+    let start = out.len();
+    let mut taken = false;
+    match value {
+        Value::Object(fields) => {
+            for (key, v) in fields {
+                if path.is_empty() && NOT_DATA.contains(&key.as_ref()) {
+                    continue;
+                }
+                let join =
+                    |prefix: &str| if prefix.is_empty() { key.to_string() } else { alloc::format!("{prefix}.{key}") };
+                let child = join(path);
+                let location = join(indexed);
+                if walk_extras(v, &child, &location, covered, fixed, out) {
+                    taken = true;
+                } else {
+                    out.push(if indexed.matches('[').count() > 1 { location } else { child });
+                }
             }
         }
+        Value::Array(items) => {
+            for (i, item) in items.iter().enumerate() {
+                let location = alloc::format!("{indexed}[{i}]");
+                if walk_extras(item, path, &location, covered, fixed, out) {
+                    taken = true;
+                } else {
+                    out.push(location);
+                }
+            }
+        }
+        _ => {}
     }
+    // A profile can add fixed content to a singular container (code
+    // or code.coding). Keep its unclaimed children separate for export.
+    if !taken && !indexed.contains('[') && matches!(value, Value::Object(_) | Value::Array(_)) {
+        taken = fixed.iter().any(|p| p.strip_prefix(path).is_some_and(|r| r.starts_with('.')));
+    }
+    if !taken && !path.is_empty() {
+        out.truncate(start);
+    }
+    taken
 }
 
 impl Validator {
@@ -598,5 +703,23 @@ impl Validator {
             crate::resource_profile(url).ok_or(LiftError::UnknownProfile)?
         };
         lift_with(profile, resource, self, tx)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nested_arrays_name_unclaimed_items_with_their_own_parent_index() {
+        let parsed = Parsed::parse(br#"{"name":[{"given":["a","b"]},{"given":["c","d"]}]}"#).unwrap();
+        let names = parsed.doc().child_instances("name");
+        let covered = BTreeSet::from([
+            names[0].child_instances("given")[1].identity(),
+            names[1].child_instances("given")[0].identity(),
+        ]);
+        let mut out = Vec::new();
+        walk_extras(parsed.value(), "", "", &covered, &[], &mut out);
+        assert_eq!(out, ["name[0].given[0]", "name[1].given[1]"]);
     }
 }

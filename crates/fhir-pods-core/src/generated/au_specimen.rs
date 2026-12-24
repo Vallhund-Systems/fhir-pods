@@ -13,10 +13,10 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "Specimen.accessionIdentifier", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Specimen.collection", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Specimen.collection.bodySite", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "Specimen.collection.collected[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S41, patterns: &[] },
+        ElementConstraint { path: "Specimen.collection.collected[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S42, patterns: &[] },
         ElementConstraint { path: "Specimen.collection.collector", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Specimen.collection.duration", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "Specimen.collection.fastingStatus[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S115, patterns: &[] },
+        ElementConstraint { path: "Specimen.collection.fastingStatus[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S121, patterns: &[] },
         ElementConstraint { path: "Specimen.collection.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Specimen.collection.method", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Specimen.collection.quantity", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -33,7 +33,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "Specimen.processing.description", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Specimen.processing.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Specimen.processing.procedure", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "Specimen.processing.time[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S41, patterns: &[] },
+        ElementConstraint { path: "Specimen.processing.time[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S42, patterns: &[] },
         ElementConstraint { path: "Specimen.receivedTime", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Specimen.status", min: 0, max: Max::Bounded(1), fixed: None, required_binding: Some(Binding { value_set: "http://hl7.org/fhir/ValueSet/specimen-status|4.0.1", kind: BindingKind::Code }), types: &[], patterns: &[] },
         ElementConstraint { path: "Specimen.subject", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -55,7 +55,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     contexts: &[
     ],
     references: &[
-        ("Specimen.subject", super::intern::S174),
+        ("Specimen.subject", super::intern::S181),
         ("Specimen.parent", &["http://hl7.org.au/fhir/StructureDefinition/au-specimen"]),
         ("Specimen.request", &["http://hl7.org/fhir/StructureDefinition/ServiceRequest"]),
         ("Specimen.collection.collector", super::intern::S36),
@@ -67,4 +67,36 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
 };
 
 /// How to build a resource for this profile (see `compiled::Lowering`).
-pub static LOWERING: Lowering = Lowering { fixed: &[], slices: &[], slots: &[] };
+pub static LOWERING: Lowering = Lowering {
+    fixed: &[],
+    slices: &[],
+    slots: &[
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot {
+            path: "accessionIdentifier",
+            ty: "Identifier",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot { path: "status", ty: "code", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "type", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "subject", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "receivedTime", ty: "dateTime", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "parent", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "request", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot {
+            path: "collection",
+            ty: "BackboneElement",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot { path: "processing", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "container", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "condition", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "note", ty: "Annotation", choices: &[], min: 0, max: Max::Star, must_support: false },
+    ],
+};

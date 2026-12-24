@@ -230,9 +230,15 @@ record that contradicts what the profile fixes is not re-profiled and says
 so in `note`; a resource nothing in the region profiles goes out as given
 with the reason in `note`; `notes` say what else a host should know (a
 declared profile not applied). A record is one patient's: a second Patient
-or a resource about someone else is an error. Where the region's document asks its entries for a
-second profile (the IPS's Condition beside US Core's) it is declared
-alongside and verified (`also`, `alsoMissing`). Regions: `au` (AU Core + AU
+or a resource about someone else is an error.
+
+Use `document: false` to export through regional profiles alone. Add
+`checkDocumentProfiles: true` to apply document entry requirements and
+fallback profiles without assembling the document. Assembly always applies
+these checks. A second profile such as IPS Condition alongside US Core
+Condition appears in `also`, with any missing inputs in `alsoMissing`.
+
+Regions: `au` (AU Core + AU
 Patient Summary), `us` (US Core + IPS document), `uk` (UK Core STU2 + IPS
 document), `ca` (CA Baseline + IPS document), `nz` (NZ Base + IPS
 document), `ips` (the international floor — what to use for a jurisdiction
