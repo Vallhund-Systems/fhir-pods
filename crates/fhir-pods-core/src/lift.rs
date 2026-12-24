@@ -453,12 +453,27 @@ pub fn lift_with(
     for &(path, _) in profile.lowering.fixed {
         let Some(parent) = path.strip_suffix(".code") else { continue };
         if crate::lower::direct_coding(profile, parent) {
-            if let Some(v) = extract(doc, profile, parent, &[], tx, &mut covered) {
-                let has_data = matches!(&v, Node::Object(fields) if fields.iter().any(|(key, _)|
-                    !profile.lowering.fixed.iter().any(|(p, _)| p.rsplit_once('.') == Some((parent, key.as_str())))));
-                if (has_data || gate_of(parent).is_some()) && !inputs.iter().any(|(key, _)| key == parent) {
-                    inputs.push((parent.into(), v));
-                }
+            let Some((nodes, array)) = select(doc, profile, parent, &[], tx) else { continue };
+            // A direct Coding can itself repeat (AuditEvent.subtype).
+            // Claim the matching instance only. Other items remain extras.
+            let fixed = profile.lowering.fixed;
+            let Some(item) = nodes.iter().find(|n| {
+                !array
+                    || fixed.iter().all(|(p, expected)| {
+                        p.rsplit_once('.').is_none_or(|(base, field)| {
+                            base != parent || n.child_instances(field).iter().any(|v| v.as_scalar() == Some(*expected))
+                        })
+                    })
+            }) else {
+                continue;
+            };
+            if !covered.insert(item.identity()) {
+                continue;
+            }
+            let has_data = matches!(item.value(), Value::Object(fields) if fields.iter().any(|(key, _)|
+                !fixed.iter().any(|(p, _)| p.rsplit_once('.') == Some((parent, key.as_ref())))));
+            if has_data || gate_of(parent).is_some() {
+                inputs.push((parent.into(), Node::from_value(item.value())));
             }
             continue;
         }

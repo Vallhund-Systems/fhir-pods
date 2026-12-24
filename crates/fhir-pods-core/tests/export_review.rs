@@ -655,3 +655,19 @@ fn missing_required_pattern_gets_its_own_coding_beside_the_supplied_slice() {
             && item.member("display").and_then(Node::as_str) == Some("Host label")));
     }
 }
+
+#[test]
+fn unlabelled_repeating_coding_claims_only_the_pattern_instance() {
+    let v = Validator::new();
+    let url = "https://profiles.ihe.net/ITI/BALP/StructureDefinition/IHE.IUA.71";
+    let src = br#"{"resourceType":"AuditEvent","subtype":[
+        {"system":"https://example.org/events","code":"local","display":"Other"},
+        {"system":"urn:ihe:event-type-code","code":"ITI-71","display":"Host label"}]}"#;
+    let l = v.lift(url, src).unwrap();
+    assert_eq!(l.extras, ["subtype[0]"]);
+    let r = v.lower(url, l.inputs.as_bytes()).unwrap();
+    assert!(!r.validation.report.issues.iter().any(|i| i.id == "lower.input"));
+    let out = parse(&r.resource);
+    let Some(Node::Array(items)) = out.member("subtype") else { panic!() };
+    assert_eq!(items, &[parse(r#"{"system":"urn:ihe:event-type-code","code":"ITI-71","display":"Host label"}"#)]);
+}
