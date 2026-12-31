@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.30.0
 
 **Base R4 episode resources.** A host can lower and lift EpisodeOfCare,
 CarePlan, PlanDefinition, ActivityDefinition, Task, Appointment, Consent,
@@ -50,9 +50,10 @@ A host-supplied extension in the top-level array satisfies its required
 URL slice without lowering appending a second, empty extension. The host
 episode lane checks a required coded extension on all thirteen types.
 
-Lower merges a whole element with inputs inside it (`code` and
-`code.text`) in either key order. Before, the one written last replaced
-the other. Two inputs that give one element different values are now a
+**Breaking change to lower: conflicting inputs are an error.** Lower
+merges a whole element with inputs inside it (`code` and `code.text`)
+in either key order. Before, the one written last replaced the other.
+A whole array still appends to its field. Two inputs that give one element different values are now a
 `lower.input` error, and so is an input inside a primitive that has a
 value, such as `birthDate.extension:birthTime.url` beside `birthDate`,
 which could panic. The primitive's extensions go in `_birthDate`.
