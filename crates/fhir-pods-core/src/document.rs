@@ -204,7 +204,7 @@ const PRIMITIVE_TYPES: &[&str] = &[
     "xhtml",
 ];
 
-fn is_primitive(ty: &str) -> bool {
+pub(crate) fn is_primitive(ty: &str) -> bool {
     ty.chars().next().is_some_and(|c| c.is_ascii_lowercase())
 }
 

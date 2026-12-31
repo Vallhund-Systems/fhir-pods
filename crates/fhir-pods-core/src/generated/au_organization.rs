@@ -49,4 +49,19 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
 };
 
 /// How to build a resource for this profile (see `compiled::Lowering`).
-pub static LOWERING: Lowering = Lowering { fixed: &[], slices: &[], slots: &[] };
+pub static LOWERING: Lowering = Lowering {
+    fixed: &[],
+    slices: &[],
+    slots: &[
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "active", ty: "boolean", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "type", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "name", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "alias", ty: "string", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "telecom", ty: "ContactPoint", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "address", ty: "Address", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "partOf", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "contact", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "endpoint", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+    ],
+};

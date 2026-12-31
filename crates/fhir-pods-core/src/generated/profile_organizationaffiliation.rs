@@ -47,4 +47,28 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
 };
 
 /// How to build a resource for this profile (see `compiled::Lowering`).
-pub static LOWERING: Lowering = Lowering { fixed: &[], slices: &[], slots: &[] };
+pub static LOWERING: Lowering = Lowering {
+    fixed: &[],
+    slices: &[],
+    slots: &[
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "active", ty: "boolean", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "period", ty: "Period", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "organization", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot {
+            path: "participatingOrganization",
+            ty: "Reference",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot { path: "network", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "code", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "specialty", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "location", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "healthcareService", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "telecom", ty: "ContactPoint", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "endpoint", ty: "Reference", choices: &[], min: 0, max: Max::Star, must_support: false },
+    ],
+};

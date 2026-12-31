@@ -180,7 +180,7 @@ item whose definition is broken. Both were probed against validator_cli
 
 | Id | Severity | Meaning |
 | --- | --- | --- |
-| `lower.input` | error | a lowering input that is unknown, of the wrong shape, or fixed by the profile |
+| `lower.input` | error | a lowering input that is unknown, of the wrong shape, in conflict with another input, or fixed by the profile |
 
 ## What was not checked
 

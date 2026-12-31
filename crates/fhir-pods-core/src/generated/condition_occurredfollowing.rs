@@ -52,7 +52,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     lowering: &LOWERING,
     must_support: &[],
     contexts: &[("element", "Condition")],
-    references: &[("Extension.value[x]", super::intern::S186)],
+    references: &[("Extension.value[x]", super::intern::S193)],
     deferred: &[],
 };
 
@@ -63,7 +63,7 @@ pub static LOWERING: Lowering = Lowering {
     slots: &[Slot {
         path: "value[x]",
         ty: "choice",
-        choices: super::intern::S60,
+        choices: super::intern::S62,
         min: 1,
         max: Max::Bounded(1),
         must_support: false,

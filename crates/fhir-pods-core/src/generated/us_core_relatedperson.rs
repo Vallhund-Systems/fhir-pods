@@ -63,5 +63,18 @@ pub static LOWERING: Lowering = Lowering {
         Slot { path: "name", ty: "HumanName", choices: &[], min: 0, max: Max::Star, must_support: true },
         Slot { path: "telecom", ty: "ContactPoint", choices: &[], min: 0, max: Max::Star, must_support: true },
         Slot { path: "address", ty: "Address", choices: &[], min: 0, max: Max::Star, must_support: true },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "gender", ty: "code", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "birthDate", ty: "date", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "photo", ty: "Attachment", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "period", ty: "Period", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot {
+            path: "communication",
+            ty: "BackboneElement",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
+            must_support: false,
+        },
     ],
 };

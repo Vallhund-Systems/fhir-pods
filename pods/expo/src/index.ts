@@ -337,6 +337,8 @@ export interface ExportInputs {
   resources: Record<string, unknown>[];
   /** `false` for the re-profiled resources only, no document. */
   document?: boolean;
+  /** With document false, also check entry profiles and allow document fallback. */
+  checkDocumentProfiles?: boolean;
   /** As `document` takes them; `author` and `date` are required when a document is assembled. */
   author?: string | string[];
   date?: string;

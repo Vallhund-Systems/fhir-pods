@@ -43,7 +43,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     lowering: &LOWERING,
     must_support: &[],
     contexts: &[("element", "Composition")],
-    references: &[("Extension.value[x]", super::intern::S175)],
+    references: &[("Extension.value[x]", super::intern::S182)],
     deferred: &[],
 };
 

@@ -18,7 +18,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "Observation.component.value[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S4, patterns: &[] },
         ElementConstraint { path: "Observation.dataAbsentReason", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Observation.device", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "Observation.effective[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S41, patterns: &[] },
+        ElementConstraint { path: "Observation.effective[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S42, patterns: &[] },
         ElementConstraint { path: "Observation.encounter", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Observation.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Observation.implicitRules", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -65,12 +65,12 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     references: &[
         ("Observation.basedOn", super::intern::S5),
         ("Observation.partOf", super::intern::S6),
-        ("Observation.subject", super::intern::S268),
+        ("Observation.subject", super::intern::S278),
         ("Observation.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
         ("Observation.performer", super::intern::S7),
         ("Observation.specimen", &["http://hl7.org/fhir/StructureDefinition/Specimen"]),
         ("Observation.device", super::intern::S8),
-        ("Observation.hasMember", super::intern::S61),
+        ("Observation.hasMember", super::intern::S63),
         ("Observation.derivedFrom", super::intern::S15),
     ],
     deferred: &[
@@ -89,7 +89,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "effective[x]",
             ty: "choice",
-            choices: super::intern::S46,
+            choices: super::intern::S47,
             min: 0,
             max: Max::Bounded(1),
             must_support: true,

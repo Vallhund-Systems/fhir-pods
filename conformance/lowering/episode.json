@@ -1,0 +1,29 @@
+{
+  "EpisodeOfCare": {"id":"episode","status":"active","patient":"Patient/p"},
+  "CarePlan": {
+    "status":"active","intent":"plan","subject":"Patient/p",
+    "activity":[{"reference":{"reference":"ServiceRequest/order"}}],
+    "extension":[{"url":"http://hl7.org/fhir/StructureDefinition/workflow-episodeOfCare","valueReference":{"reference":"EpisodeOfCare/episode"}}]
+  },
+  "PlanDefinition": {
+    "status":"active","name":"ProcedurePlan",
+    "action":[{"title":"Preparation","action":[{"definitionCanonical":"https://example.org/ActivityDefinition/prep"}]}]
+  },
+  "ActivityDefinition": {"url":"https://example.org/ActivityDefinition/prep","status":"active","name":"Preparation","kind":"ServiceRequest"},
+  "Task": {"status":"requested","intent":"order","for":"Patient/p","focus":"ServiceRequest/order"},
+  "Appointment": {"status":"proposed","participant":[{"actor":{"reference":"Patient/p"},"status":"needs-action"}]},
+  "Consent": {
+    "status":"active","patient":"Patient/p",
+    "scope":{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/consentscope","code":"patient-privacy"}]},
+    "category":[{"text":"Procedure consent"}],"policy":[{"uri":"https://example.org/policy"}]
+  },
+  "Encounter": {
+    "status":"finished","class":{"system":"http://terminology.hl7.org/CodeSystem/v3-ActCode","code":"AMB"},
+    "subject":"Patient/p","episodeOfCare":["EpisodeOfCare/episode"]
+  },
+  "CareTeam": {"status":"active","subject":"Patient/p","participant":[{"member":{"reference":"Practitioner/actor"}}]},
+  "Goal": {"lifecycleStatus":"active","description":{"text":"Recovery"},"subject":"Patient/p"},
+  "Flag": {"status":"active","code":{"text":"Review before procedure"},"subject":"Patient/p"},
+  "Communication": {"status":"completed","subject":"Patient/p","payload":[{"contentString":"Instructions provided"}]},
+  "ServiceRequest": {"id":"order","status":"active","intent":"order","subject":"Patient/p","code":{"text":"Procedure"}}
+}

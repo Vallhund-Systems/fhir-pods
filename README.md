@@ -211,7 +211,25 @@ local coding beside LOINC's) and verified with the rest; what cannot be
 (beneath a repeating element the profile rebuilt) is `extras`, named. A
 record that contradicts what the profile fixes (a pressure in kPa where
 the profile fixes mm[Hg]) is not re-profiled: it goes out as given with
-the contradiction in `note`. Where the region's document asks its entries
+the contradiction in `note`. Export expects FHIR JSON. A malformed date,
+a string in place of a Reference or a wrong JSON type leaves the resource
+as given with its validation errors. Shorthand values belong in `lower`.
+
+**Lift input changes across guides.** A named top-level extension slice
+with a fixed URL now appears under `extension:<sliceName>`. Read the
+remaining entries from `extension`. Lower still accepts the whole array.
+Where `slots` also lists child keys, choose either the named whole object
+or its child keys for that slice. Lift returns only the whole object.
+
+**Breaking change for resources-only callers in every region.** With
+`"document":false` only the region's own profiles participate. To retain
+the previous entry checks and fallback selection without assembling a
+document, use `"document":false,"checkDocumentProfiles":true`. For example,
+US Core alone has no profile for MedicationStatement, DeviceUseStatement or
+Flag. With entry checks these can use IPS. Omit `document` or set it to true
+to assemble and always check the document's entries.
+
+Where the region's document asks its entries
 for a second profile (the IPS's Condition beside US Core's), it is
 declared alongside and verified too (`also`, `alsoMissing`). A resource
 nothing in the region profiles goes out as given, base-validated, with the
@@ -271,7 +289,7 @@ fhir-pods v2 message.hl7 --timezone +10:00
 
 ## Compiled coverage
 
-The current registry contains **1,154 profile definitions**, including **833
+The current registry contains **1,167 profile definitions**, including **833
 extension definitions**, generated from pinned packages: **AU Core 2.0.0**,
 **US Core 6.1.0**, **IPA 1.1.0**, **IPS 2.0.1**, **AU Patient Summary 1.0.0**,
 **IHE BALP 1.1.4**, **AU Base 6.0.0**, **HL7 extensions for R4 5.3.0**,
@@ -280,7 +298,10 @@ plus the base R4 vital-sign profiles and the base `AuditEvent`, `Provenance`,
 `Patient`, `Observation`, `Condition`, `AllergyIntolerance`,
 `MedicationStatement`, `MedicationRequest`, `Medication`, `Immunization`,
 `Procedure`, `Device`, `DeviceUseStatement`, `Practitioner`, `Organization`,
-`Questionnaire` and `QuestionnaireResponse` definitions as lowerable profiles
+`Questionnaire`, `QuestionnaireResponse`, `EpisodeOfCare`, `CarePlan`,
+`PlanDefinition`, `ActivityDefinition`, `Task`, `Appointment`, `Consent`,
+`Encounter`, `CareTeam`, `Goal`, `Flag`, `Communication` and `ServiceRequest`
+definitions as lowerable profiles
 (the region-neutral vocabulary `export` re-profiles from; a form and its
 answers, the answers held to the form on the way out).
 The type table covers every R4 resource and datatype.
@@ -409,6 +430,9 @@ JAVA_HOME=<jdk17> python3 conformance/instrument.py --chain   # instrument-path 
 ```
 
 ### Host profiles
+
+See [the procedure episode guide](docs/episode.md) for concrete inputs,
+reference links, a required host extension and the terminology table build.
 
 A host's own profiles — a score `Observation`, a programme's
 `QuestionnaireResponse` constraints — are compiled into the pod at build

@@ -28,8 +28,10 @@ fn the_registry_s_base_sets_are_bundled_from_the_packages() {
     // a set composed of enumerated concepts (immunization-status ⊂ event-status)
     assert_eq!(membership("http://hl7.org/fhir/ValueSet/immunization-status", "", "completed"), Some(true));
     assert_eq!(membership("http://hl7.org/fhir/ValueSet/immunization-status", "", "preparation"), Some(false));
-    // licensed / hosted-elsewhere sets are left to the seam
-    assert_eq!(membership("http://hl7.org/fhir/us/core/ValueSet/omb-race-category", "", "2106-3"), None);
+    // US Core demographic sets include the reviewed VSAC imports.
+    assert_eq!(membership("http://hl7.org/fhir/us/core/ValueSet/omb-race-category", "", "2106-3"), Some(true));
+    // Other hosted sets are left to the seam.
+    assert_eq!(membership("http://hl7.org/fhir/us/core/ValueSet/detailed-race", "", "bogus"), None);
     assert_eq!(
         membership("https://healthterminologies.gov.au/fhir/ValueSet/date-accuracy-indicator-1", "", "AAA"),
         None
@@ -187,4 +189,31 @@ fn lowering_fills_displays_the_seam_knows() {
     let inputs = r#"{"clinicalStatus":{"system":"http://terminology.hl7.org/CodeSystem/condition-clinical","code":"active"},"code":{"text":"c"},"subject":"Patient/1"}"#;
     let l = v.lower(cond, inputs.as_bytes()).unwrap();
     assert!(l.resource.contains(r#""code":"active","display":"Active""#), "{}", l.resource);
+}
+
+#[test]
+fn us_core_demographic_nonmembers_are_errors_without_a_provider() {
+    let v = Validator::new();
+    let url = "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient";
+    for (slot, value) in [
+        ("birthsex", r#"{"valueCode":"X"}"#),
+        (
+            "race",
+            r#"{"extension":[{"url":"ombCategory","valueCoding":{"system":"urn:oid:2.16.840.1.113883.6.238","code":"bogus"}},{"url":"text","valueString":"reported"}]}"#,
+        ),
+        (
+            "ethnicity",
+            r#"{"extension":[{"url":"ombCategory","valueCoding":{"system":"urn:oid:2.16.840.1.113883.6.238","code":"bogus"}},{"url":"text","valueString":"reported"}]}"#,
+        ),
+    ] {
+        let inputs = format!(
+            r#"{{"identifier":[{{"system":"https://example.org/id","value":"1"}}],"name":[{{"family":"Example"}}],"gender":"unknown","extension:{slot}":{value}}}"#
+        );
+        let result = v.lower(url, inputs.as_bytes()).unwrap();
+        for r in [&result.validation, &v.validate(result.resource.as_bytes())] {
+            assert!(!r.is_valid(), "{slot}: {}", wire::report(r));
+            assert!(r.report.issues.iter().any(|i| i.id == "binding.not-member"), "{slot}: {}", wire::report(r));
+            assert!(!r.report.issues.iter().any(|i| i.id == "binding.unknown"));
+        }
+    }
 }

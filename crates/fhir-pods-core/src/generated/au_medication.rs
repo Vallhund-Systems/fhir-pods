@@ -75,5 +75,14 @@ pub static LOWERING: Lowering = Lowering {
         "http://hl7.org.au/fhir/StructureDefinition/medication-type",
     )],
     slices: &[("code.coding.extension:medicationClass", 0)],
-    slots: &[],
+    slots: &[
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "code", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "status", ty: "code", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "manufacturer", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "form", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "amount", ty: "Ratio", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "ingredient", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "batch", ty: "BackboneElement", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+    ],
 };

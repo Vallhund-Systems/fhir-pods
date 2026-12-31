@@ -121,5 +121,13 @@ pub static LOWERING: Lowering = Lowering {
             must_support: true,
         },
         Slot { path: "note", ty: "Annotation", choices: &[], min: 0, max: Max::Star, must_support: true },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "bodySite", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "encounter", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "recordedDate", ty: "dateTime", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "recorder", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "asserter", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "stage", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "evidence", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: false },
     ],
 };

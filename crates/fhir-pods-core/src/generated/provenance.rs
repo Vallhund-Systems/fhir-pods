@@ -24,7 +24,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
         ElementConstraint { path: "Provenance.language", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Provenance.location", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Provenance.meta", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
-        ElementConstraint { path: "Provenance.occurred[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S101, patterns: &[] },
+        ElementConstraint { path: "Provenance.occurred[x]", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: super::intern::S104, patterns: &[] },
         ElementConstraint { path: "Provenance.recorded", min: 1, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Provenance.target", min: 1, max: Max::Star, fixed: None, required_binding: None, types: &[], patterns: &[] },
         ElementConstraint { path: "Provenance.text", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
@@ -45,8 +45,8 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     ],
     references: &[
         ("Provenance.location", &["http://hl7.org/fhir/StructureDefinition/Location"]),
-        ("Provenance.agent.who", super::intern::S282),
-        ("Provenance.agent.onBehalfOf", super::intern::S282),
+        ("Provenance.agent.who", super::intern::S307),
+        ("Provenance.agent.onBehalfOf", super::intern::S307),
     ],
     deferred: &[
     ],
@@ -61,7 +61,7 @@ pub static LOWERING: Lowering = Lowering {
         Slot {
             path: "occurred[x]",
             ty: "choice",
-            choices: super::intern::S283,
+            choices: super::intern::S106,
             min: 0,
             max: Max::Bounded(1),
             must_support: false,

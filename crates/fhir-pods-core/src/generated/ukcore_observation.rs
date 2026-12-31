@@ -46,7 +46,7 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
                 ElementConstraint { path: "$this.extension", min: 2, max: Max::Star, fixed: None, required_binding: None, types: &[], patterns: &[] },
                 ElementConstraint { path: "$this.id", min: 0, max: Max::Bounded(1), fixed: None, required_binding: None, types: &[], patterns: &[] },
                 ElementConstraint { path: "$this.url", min: 1, max: Max::Bounded(1), fixed: Some("http://hl7.org/fhir/5.0/StructureDefinition/extension-Observation.triggeredBy"), required_binding: None, types: &[], patterns: &[] },
-                ElementConstraint { path: "$this.value[x]", min: 0, max: Max::Bounded(0), fixed: None, required_binding: None, types: super::intern::S83, patterns: &[] },
+                ElementConstraint { path: "$this.value[x]", min: 0, max: Max::Bounded(0), fixed: None, required_binding: None, types: super::intern::S85, patterns: &[] },
             ], invariants: &[
             ], profiles: &[
             ], slicings: &[
@@ -118,12 +118,12 @@ pub static PROFILE: CompiledProfile = CompiledProfile {
     references: &[
         ("Observation.basedOn", super::intern::S5),
         ("Observation.partOf", super::intern::S6),
-        ("Observation.subject", super::intern::S157),
+        ("Observation.subject", super::intern::S163),
         ("Observation.encounter", &["http://hl7.org/fhir/StructureDefinition/Encounter"]),
         ("Observation.performer", super::intern::S7),
         ("Observation.specimen", &["http://hl7.org/fhir/StructureDefinition/Specimen"]),
         ("Observation.device", super::intern::S8),
-        ("Observation.hasMember", super::intern::S61),
+        ("Observation.hasMember", super::intern::S63),
         ("Observation.derivedFrom", super::intern::S15),
     ],
     deferred: &[
@@ -154,6 +154,14 @@ pub static LOWERING: Lowering = Lowering {
     ],
     slots: &[
         Slot {
+            path: "extension:triggeredByR5",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
+            must_support: false,
+        },
+        Slot {
             path: "extension:triggeredByR5.extension:observation.valueReference",
             ty: "Reference",
             choices: &[],
@@ -174,6 +182,14 @@ pub static LOWERING: Lowering = Lowering {
             ty: "string",
             choices: &[],
             min: 1,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
+        Slot {
+            path: "extension:bodyStructureR5",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
             max: Max::Bounded(1),
             must_support: false,
         },

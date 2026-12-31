@@ -105,6 +105,14 @@ pub static LOWERING: Lowering = Lowering {
     fixed: &[("extension:bodyStructure.url", "http://hl7.org/fhir/StructureDefinition/bodySite")],
     slices: &[("extension:bodyStructure", 0)],
     slots: &[
+        Slot {
+            path: "extension:bodyStructure",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
         Slot { path: "status", ty: "code", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "category", ty: "CodeableConcept", choices: &[], min: 1, max: Max::Star, must_support: true },
         Slot { path: "code", ty: "CodeableConcept", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },

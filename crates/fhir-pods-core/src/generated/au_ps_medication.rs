@@ -122,5 +122,10 @@ pub static LOWERING: Lowering = Lowering {
         Slot { path: "code", ty: "CodeableConcept", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "form", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Bounded(1), must_support: true },
         Slot { path: "ingredient", ty: "BackboneElement", choices: &[], min: 0, max: Max::Star, must_support: true },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "status", ty: "code", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "manufacturer", ty: "Reference", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "amount", ty: "Ratio", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "batch", ty: "BackboneElement", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
     ],
 };

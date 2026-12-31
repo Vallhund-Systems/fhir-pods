@@ -41,6 +41,9 @@ BASE_RESOURCES = {
     # since 0.19.0: a form and its answers, so a host lowers a
     # QuestionnaireResponse it is then held to (0.16.0) — and the form itself
     "Questionnaire", "QuestionnaireResponse",
+    # An episode, its plans, scheduling, work, communications and consent.
+    "EpisodeOfCare", "CarePlan", "PlanDefinition", "ActivityDefinition", "Task", "Appointment",
+    "Consent", "Encounter", "CareTeam", "Goal", "Flag", "Communication", "ServiceRequest",
 }
 
 

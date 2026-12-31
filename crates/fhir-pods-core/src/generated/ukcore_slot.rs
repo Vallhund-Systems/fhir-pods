@@ -67,6 +67,14 @@ pub static LOWERING: Lowering = Lowering {
     )],
     slices: &[("extension:deliveryChannel", 0)],
     slots: &[
+        Slot {
+            path: "extension:deliveryChannel",
+            ty: "Extension",
+            choices: &[],
+            min: 0,
+            max: Max::Bounded(1),
+            must_support: false,
+        },
         Slot { path: "specialty", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: true },
         Slot {
             path: "appointmentType",
@@ -80,5 +88,17 @@ pub static LOWERING: Lowering = Lowering {
         Slot { path: "status", ty: "code", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "start", ty: "instant", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
         Slot { path: "end", ty: "instant", choices: &[], min: 1, max: Max::Bounded(1), must_support: true },
+        Slot { path: "identifier", ty: "Identifier", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot {
+            path: "serviceCategory",
+            ty: "CodeableConcept",
+            choices: &[],
+            min: 0,
+            max: Max::Star,
+            must_support: false,
+        },
+        Slot { path: "serviceType", ty: "CodeableConcept", choices: &[], min: 0, max: Max::Star, must_support: false },
+        Slot { path: "overbooked", ty: "boolean", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
+        Slot { path: "comment", ty: "string", choices: &[], min: 0, max: Max::Bounded(1), must_support: false },
     ],
 };

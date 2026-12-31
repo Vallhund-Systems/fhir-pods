@@ -508,20 +508,37 @@ through. The rules are structural and closed, so a host can predict them:
   not derive from (the IPS's Condition beside US Core's), that profile is
   declared alongside and verified: `also`, `alsoMissing`.
 
-The re-profiling is `lift` through the target then `lower`, then what no
-slot took carried back: the profile's fixed content is the profile's, the
-record's slots are the record's, `id` and `meta` (all but `profile`) are
-carried so references and security labels survive. A required slot the
-record lacks is `missing`; content no slot takes is carried as given where
-the profile's shape allows — a top-level member, an item of a repeating
-element no slice claims (`component[2]`, `code.coding[1]`), a leaf under
-single-valued parents (`code.text`) — and listed as `carried`; what cannot
-be (beneath a repeating element the profile rebuilt, `component.interpretation`)
-is `extras`. Nothing is invented, and nothing is replaced: a record value
-at a leaf the profile fixes that disagrees with it (`conflicts` from
-`lift`: a kPa pressure where the profile fixes mm[Hg]) stops the
-re-profiling — the resource goes out as given with the contradiction in
-`note`. Only a single-valued place or a slice's own instance can conflict;
+Export checks the supplied FHIR JSON before using slot conversions.
+A malformed primitive or a structural error such as a string in a
+Reference field leaves the resource as given, with validation errors.
+A host can use shorthand values in `lower` when building a resource.
+
+Export lifts through the target and lowers the resulting slots. It
+preserves `id` and the contents of `meta` other than `profile`. A required
+slot the record lacks appears in `missing`. Lift tracks each instance
+separately, including optional fixed codings and the labels on direct
+Coding elements such as AuditEvent.type. A direct Coding containing
+only a fixed identity can be reconstructed without a slot when another
+input activates its slice, as with an AuditEvent transaction identifier.
+Lower can fill an absent display on a Coding input from the terminology
+provider. A supplied display takes precedence. Lower matches fixed system
+and code pairs to the supplied coding, regardless of array position.
+
+Export restores content outside the slots where the output shape
+allows, listing it in `carried`. Examples include a top-level member,
+an entire unclaimed item (`component[2]`, `code.coding[1]`) and a leaf
+under a single-valued parent (`code.text`). A second laboratory
+category can therefore survive even when its discriminator is deferred.
+The first category's own text remains independent of the second.
+
+Content with no unambiguous destination stays in `extras`. A path
+such as `component.interpretation` names an uncovered field. Nested
+array items include parent indexes, for example `name[1].given[0]`.
+A source index cannot identify the destination in a reordered array.
+A record value that disagrees with a fixed leaf (a pressure in kPa
+where the profile fixes mm[Hg]) appears in `conflicts` on lift. Export
+returns the original resource with the contradiction in `note`.
+Only a single-valued place or a slice's own instance can conflict;
 a pattern on a repeating element (`code.coding` must contain SNOMED's) is
 one instance's, which lowering adds. `notes` carry what else the host
 should know: a declared profile the region does not have (not applied), a
@@ -539,6 +556,101 @@ record for every region, each resource, the document, the audit event)
 agrees with the reference validator on every verdict; the two IPS documents
 are invalid on both sides offline, for the pregnancy-profile ambiguity the
 IPS's LOINC sets resolve when loaded.
+
+### Resource and document profile selection
+
+Every region uses the same rule. `"document":false` restricts selection
+to the region's own namespaces. To check additional document entry
+profiles and permit fallback profiles without assembling the document,
+also set `"checkDocumentProfiles":true`. This mode requires no document
+author or date. When assembling a document, entry checks are mandatory.
+Explicit declarations in a resource passed through as given are still
+validated. A missing regional profile does not clear those declarations.
+
+### US Core records
+
+The US region uses US Core 6.1.0 with IPS 2.0.1. With
+`"document":false`, US export selects only US Core profiles, without
+adding IPS entry profiles or using an IPS fallback. Resources with no
+match still go out as given and their explicit declarations are validated.
+The default, `"document":true`, or `"checkDocumentProfiles":true` also checks IPS entry requirements.
+For laboratory and imaging results in the document, supply
+the actual `Observation.performer` when IPS requires one. Check
+`alsoMissing` and the validation report. A document requires a patient,
+author and date as well. There is no US-specific document assembler.
+
+Lower a Patient against the base or US Core Patient profile. For US Core
+supply at least one identifier with an absolute system and a value, a
+name with family or given (or its data-absent-reason per us-core-6), and
+administrative gender. Supply a stable resource id for references.
+The US Core Patient slots expose the six demographic slices. Each
+accepts an Extension object. Lower supplies its fixed URL and rejects a
+conflicting URL. The two repeating slots also accept arrays. Lift returns
+the whole object including the URL, arrays for repeating slots and any
+unclaimed extensions under `extension`. The original whole-array input
+remains supported. Use one input per intended instance. Lift groups
+repetitions of one slot together, so interleaved slices can change order.
+
+| Slot | Value inside the Extension |
+| --- | --- |
+| `extension:race` | Nested `extension` array including `{"url":"text","valueString":"…"}`, optionally ombCategory and detailed Codings |
+| `extension:ethnicity` | Its own nested text, optional ombCategory and detailed Codings |
+| `extension:tribalAffiliation` | Nested tribalAffiliation with valueCodeableConcept, optional isEnrolled with valueBoolean |
+| `extension:birthsex` | valueCode |
+| `extension:sex` | valueCode |
+| `extension:genderIdentity` | valueCodeableConcept |
+
+The published examples exercise all six. Each is independent of the
+others and of administrative gender. US Core 6.1.0 supplies the
+`birthsex`, `omb-race-category` and `omb-ethnicity-category` ValueSet
+definitions. Each imports two lists from its pinned dependency
+`us.nlm.vsac#0.11.0`. The generator reads only the five referenced
+expansions (one is shared) from that cache. It checks the system, canonical
+and completeness before bundling membership without displays. The three
+bindings reject unknown codes. With `-tx n/a`, validator_cli 6.10.4
+rejected birth sex `X` but accepted `bogus` in the two OMB Codings.
+The pod enforces those two required sets locally with the system supplied.
+Detailed race, detailed ethnicity and other external sets still need
+the host's terminology where unavailable. Inspect `binding.unknown` and
+`must-support` separately from the verdict.
+
+The sources are [HL7 AdministrativeGender](https://terminology.hl7.org/en/CodeSystem-v3-AdministrativeGender.html)
+and [NullFlavor](https://terminology.hl7.org/en/CodeSystem-v3-NullFlavor.html)
+under the HL7 terminology CC0 designation, and the US Centers for
+Disease Control and Prevention, National Center for Health Statistics,
+[CDC Race and Ethnicity](https://terminology.hl7.org/6.2.0/CodeSystem-CDCREC.html)
+under the [federal agency's public domain and attribution terms](https://www.cdc.gov/other/agencymaterials.html).
+This use does not imply endorsement. The three sets do not confer
+redistribution rights for the wider VSAC collection. The generator
+does not scan that collection for other bindings.
+
+Across guides, named top-level Extension slices with fixed URLs have
+whole-object slots. A required slice missing from the supplied array
+appears in `missing`. Supply an object or a list of objects for repeated
+slices. Lower checks any supplied URL and fills an omitted one. Invalid
+input never causes lower to append a second URL-only extension.
+
+A profile can also expose children of the same slice. For UK Core
+Patient, either supply `extension:birthPlace` as a whole Extension or
+`extension:birthPlace.valueAddress` as an Address. Giving both keys
+produces a `lower.input` error. Lift emits the whole Extension once.
+For nested extensions such as UK Core FamilyMemberHistory participant,
+validation checks the required actor inside each supplied object.
+Only a missing required top-level slot appears in `missing` for that
+extension.
+
+Resource profiles other than Observation accept optional unsliced
+top-level slots alongside their required and must-support inputs, including
+`Patient.active`, `Patient.deceased[x]`, `Organization.endpoint`,
+`Procedure.basedOn` and `ServiceRequest.performer`. An array whose slices are
+all optional can also have a whole slot, as in NZ Patient.identifier.
+Observation retains
+its profile-specific slots. The shared lift rules above cover
+Observation display and category text and Coverage class type text.
+Keep the original or use export to carry fields outside those slots. The [US lane](../conformance/us_core.py)
+tests declared selection, slot round trips and the two validators. It
+does not assert automatic selection for every sibling, document validity,
+or coverage of every possible element.
 
 ## Deferred slices are said, not silent
 
@@ -973,3 +1085,15 @@ The oracle runs once per corpus in one JVM; its full output (all severities)
 lands in `conformance/corpus/_oracle.bundle.json` for inspection — and is
 what `python3 conformance/reasons.py` reads, no JVM, to put every error
 side by side (evidence in `conformance/corpus-reasons/evidence.json`).
+
+### Range endpoint comparison
+
+For `rng-2` an omitted bound is allowed. If both endpoints are present
+they need numeric values for the order check. The lowering lane checks
+ordered, reversed and missing-value examples with identical uncoded
+units against validator_cli 6.10.4. Different units without codes
+(for example g and mg) or only one supplied unit produce an internal
+null dereference in that validator and a failed invariant. The pod
+reports `not-supported.fhirpath` for these cases. Display strings alone
+cannot establish a conversion. Different coded units also require a
+conversion engine. No conversion is guessed.

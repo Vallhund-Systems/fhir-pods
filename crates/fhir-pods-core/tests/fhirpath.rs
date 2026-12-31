@@ -249,7 +249,11 @@ fn numbers_are_numbers() {
     assert_eq!(fp("a = s", d), Fail); // different types are not equal
     assert_eq!(fp("1 = '1'", d), Fail);
     assert_eq!(fp("(a).length() = 1", d), Unsupported);
-    assert_eq!(fp("x = 1", d), Unsupported); // decimals: outside the core
+    assert_eq!(fp("x = 1", d), Unsupported); // decimal equality remains outside the core
+    assert_eq!(fp("1 < x and x < 2", d), Pass);
+    assert_eq!(fp("a < b", r#"{"a":-2e-2,"b":-0.001}"#), Pass);
+    assert_eq!(fp("a < b", r#"{"a":0,"b":-0.0}"#), Fail);
+    assert_eq!(fp("a >= b", r#"{"a":5E+2,"b":500.00}"#), Pass);
     assert_eq!(fp("a + s = 2", d), Unsupported);
 }
 
