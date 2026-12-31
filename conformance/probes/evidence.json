@@ -1,6 +1,6 @@
 {
-  "recorded_at": "2026-11-03T01:43:52.251033+00:00",
-  "source_revision": "63ecace7ee521c5ab9d28bf8e56eea77404959a0",
+  "recorded_at": "2026-12-31T04:20:36.767410+00:00",
+  "source_revision": "f2419ff7b6d16abf0ac68d817918258475e88867",
   "source_dirty": false,
   "oracle_version": "6.10.4",
   "oracle_sha256": "1106b9d58f9e363e47bea7c4fc065841e5fc91fe9d062775c3bfdd212bd653cc",
@@ -1936,15 +1936,7 @@
       "local": {
         "resourceType": "Condition",
         "valid": true,
-        "issues": [
-          {
-            "severity": "warning",
-            "code": "not-supported",
-            "id": "not-supported.fhirpath",
-            "path": "Condition.onsetAge",
-            "message": "age-1 not evaluated: outside the supported FHIRPath core"
-          }
-        ]
+        "issues": []
       },
       "status": "agree",
       "agrees": true
@@ -4562,12 +4554,12 @@
       "ig": "hl7.fhir.au.core#2.0.0",
       "sha256": "fe2f9ea7584039fcd4f0a636efbf573beac08f536e8529bdae16bbf67fa6e6ef",
       "oracle_valid": false,
-      "oracle_signature": "3374a1865c999e402fe8000eca7f5b943d9572160f81e35f27b4d1b9f03c670f",
+      "oracle_signature": "7634984aaedd8b181f6ba045009ecc09669b310d7140f517844ff21b78db5312",
       "oracle_issues": [
         {
           "severity": "error",
           "code": "code-invalid",
-          "text": "None of the codings provided are in the value set 'Questionnaire Response Mode' (http://hl7.org/fhir/ValueSet/questionnaireresponse-mode|5.4.0), and a coding from this value set is required) (codes = http://terminology.hl7.org/CodeSystem/v3-ParticipationMode#PHYSICAL)",
+          "text": "None of the codings provided are in the value set 'Questionnaire Response Mode' (http://hl7.org/fhir/ValueSet/questionnaireresponse-mode|5.4.1), and a coding from this value set is required) (codes = http://terminology.hl7.org/CodeSystem/v3-ParticipationMode#PHYSICAL)",
           "paths": [
             "QuestionnaireResponse.extension[0].value.ofType(CodeableConcept)"
           ]
@@ -4690,12 +4682,12 @@
       "ig": "hl7.fhir.au.core#2.0.0",
       "sha256": "dfc2b6d3b214386baff3b96957299da9c24e0349246f6f1e8da8aa41a43a42a7",
       "oracle_valid": false,
-      "oracle_signature": "8335ad9777cec1469c187c33d57c62c9c4e1e691a8419d4b5c1cb19d90210cdf",
+      "oracle_signature": "c12fb5e8b9207ceab8e214d4d58bea350bb791a198ce03a6f09adca55935856b",
       "oracle_issues": [
         {
           "severity": "error",
           "code": "structure",
-          "text": "The Profile 'http://hl7.org/fhir/StructureDefinition/patient-nationality|5.4.0' definition allows for the type CodeableConcept but found type string",
+          "text": "The Profile 'http://hl7.org/fhir/StructureDefinition/patient-nationality|5.4.1' definition allows for the type CodeableConcept but found type string",
           "paths": [
             "Patient.extension[0].extension[1].value.ofType(string)"
           ]
@@ -5049,12 +5041,12 @@
       "ig": "hl7.fhir.au.core#2.0.0",
       "sha256": "1c1af24a4d456e9a59c352edc3ad48c637f33bcb8e91ea02c738f37f7f19443f",
       "oracle_valid": false,
-      "oracle_signature": "2c727040b39d1ad9c86a17e7b147827e936994257416696bdf0ddd740708327e",
+      "oracle_signature": "6c7e2e6a77a107ea65b1a8a98883e6c4186e840e698cd7f160d7cf340452b8c9",
       "oracle_issues": [
         {
           "severity": "error",
           "code": "structure",
-          "text": "Extension.extension:period: max allowed = 1, but found 2 (from http://hl7.org/fhir/StructureDefinition/patient-citizenship|5.4.0)",
+          "text": "Extension.extension:period: max allowed = 1, but found 2 (from http://hl7.org/fhir/StructureDefinition/patient-citizenship|5.4.1)",
           "paths": [
             "Patient.extension[0]"
           ]
@@ -5062,7 +5054,7 @@
         {
           "severity": "error",
           "code": "structure",
-          "text": "The Profile 'http://hl7.org/fhir/StructureDefinition/patient-citizenship|5.4.0' definition allows for the type Period but found type string",
+          "text": "The Profile 'http://hl7.org/fhir/StructureDefinition/patient-citizenship|5.4.1' definition allows for the type Period but found type string",
           "paths": [
             "Patient.extension[0].extension[0].value.ofType(string)"
           ]
@@ -5070,7 +5062,7 @@
         {
           "severity": "error",
           "code": "structure",
-          "text": "The Profile 'http://hl7.org/fhir/StructureDefinition/patient-citizenship|5.4.0' definition allows for the type Period but found type string",
+          "text": "The Profile 'http://hl7.org/fhir/StructureDefinition/patient-citizenship|5.4.1' definition allows for the type Period but found type string",
           "paths": [
             "Patient.extension[0].extension[1].value.ofType(string)"
           ]
