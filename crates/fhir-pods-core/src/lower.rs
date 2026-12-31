@@ -10,7 +10,9 @@
 //! resource-relative path (`component:SystolicBP.valueQuantity.value`). A
 //! value is coerced by the slot's type — a string into a `Reference`, a
 //! number into a `Quantity`, `{system, code}` into a `CodeableConcept` — or
-//! taken as given when it already has the type's JSON shape. Unknown keys,
+//! taken as given when it already has the type's JSON shape. A whole element
+//! and inputs inside it (`code` and `code.text`) are merged in either order.
+//! Unknown keys,
 //! wrong kinds and values that collide with a fixed value are issues in the
 //! returned validation, never dropped silently.
 use alloc::string::{String, ToString};
@@ -298,6 +300,94 @@ fn place<'n>(
     node
 }
 
+/// The labelled path of the first element on the way to `path` that is already
+/// present in a shape nothing can be placed inside (`birthDate` for
+/// `birthDate.extension:birthTime`). [`place`] would replace it.
+fn obstruction<'p>(
+    root: &Node,
+    path: &'p str,
+    resource_type: &'static str,
+    instances: &[(String, usize)],
+) -> Option<&'p str> {
+    let mut node = root;
+    let mut ctx: Option<&'static str> = Some(resource_type);
+    let mut end = 0;
+    for seg in path.split('.') {
+        let name = unlabelled(seg);
+        end += seg.len();
+        let prefix = &path[..end];
+        end += 1;
+        let repeats = ctx.is_some_and(|c| crate::typing::repeats(c, name));
+        ctx = ctx.and_then(|c| crate::typing::child(c, name).map(|ch| ch.ctx));
+        let found = node.member(name)?;
+        node = match (repeats, found) {
+            (false, _) => found,
+            (true, Node::Array(items)) => {
+                let bound = instances.iter().find(|(k, _)| match k.strip_suffix(':') {
+                    Some(plain) => !seg.contains(':') && plain == prefix,
+                    None => k == prefix,
+                });
+                let i = match bound {
+                    Some((_, i)) => *i,
+                    None if seg.contains(':') => return None,
+                    None => 0,
+                };
+                items.get(i)?
+            }
+            _ => return Some(prefix),
+        };
+        if !matches!(node, Node::Object(_)) {
+            return Some(prefix);
+        }
+    }
+    None
+}
+
+/// The inputs in the order they are placed: the host's, except that a whole
+/// element goes before the inputs that name something inside it. The parts then
+/// join the whole whichever was written first. A whole array only appends to its
+/// field, so it keeps its place.
+fn placement_order(resource_type: &'static str, keys: &[&str]) -> Vec<usize> {
+    let mut sorted: Vec<usize> = (0..keys.len()).collect();
+    sorted.sort_by_key(|&i| (keys[i], i));
+    let mut placed = alloc::vec![false; keys.len()];
+    let mut order = Vec::with_capacity(keys.len());
+    for (i, key) in keys.iter().enumerate() {
+        for (dot, _) in key.match_indices('.') {
+            let whole = &key[..dot];
+            let from = sorted.partition_point(|&j| keys[j] < whole);
+            let same = sorted[from..].iter().copied().take_while(|&j| keys[j] == whole);
+            let slice = whole.rsplit('.').next().is_some_and(|seg| seg.contains(':'));
+            for j in same {
+                if !placed[j] && (slice || !base_repeats(resource_type, whole)) {
+                    placed[j] = true;
+                    order.push(j);
+                }
+            }
+        }
+        if !placed[i] {
+            placed[i] = true;
+            order.push(i);
+        }
+    }
+    order
+}
+
+/// Put `node` at `key` unless a different value is already there: two inputs
+/// that disagree are an issue, and the first one placed stays.
+fn put(holder: &mut Node, name: &str, node: Node, key: &str, issues: &mut Report) {
+    match holder.member(name) {
+        None => *holder.member_or_insert(name, Node::Null) = node,
+        Some(existing) if *existing == node => {}
+        Some(_) => issues.push(
+            Severity::Error,
+            IssueType::Value,
+            key,
+            alloc::format!("'{key}' gives '{name}' a second, different value"),
+        ),
+    }
+}
+
 /// Coerce an input for a slot of type `ty`; `None` when the kind is wrong.
 fn coerce(ty: &str, v: &Value<'_>) -> Option<Node> {
     let is_primitive_str = |v: &Value<'_>| matches!(v, Value::Str(_));
@@ -425,10 +515,13 @@ pub fn lower_with(
         ),
     ]);
     let mut instances: Vec<(String, usize)> = Vec::new();
+    // elements an input or a fixed leaf could not be placed inside, once reported
+    let mut refused: Vec<String> = Vec::new();
 
     let extensions: Vec<_> = l.extension_slots().collect();
     // 1. the host's inputs
-    for (key, value) in members {
+    let keys: Vec<&str> = members.iter().map(|(key, _)| key.as_ref()).collect();
+    for (key, value) in placement_order(profile.resource_type, &keys).into_iter().map(|i| &members[i]) {
         // `meta` is the record's, all but its `profile` (the profile's):
         // security labels, tags, source, version kept beside the declaration
         if key.as_ref() == "meta" {
@@ -464,6 +557,19 @@ pub fn lower_with(
                 );
                 continue;
             }
+        }
+        // a whole slice is placed at its own path, anything else inside its parent's
+        let slice = target.key.rsplit('.').next().is_some_and(|leaf| leaf.contains(':'));
+        let holder = if slice { Some(target.key) } else { target.key.rsplit_once('.').map(|(p, _)| p) };
+        if let Some(at) = holder.and_then(|path| obstruction(&root, path, profile.resource_type, &instances)) {
+            issues.push(
+                Severity::Error,
+                IssueType::Structure,
+                key,
+                alloc::format!("'{key}' cannot be placed: '{at}' already holds a value with no room for it"),
+            );
+            refused.push(at.into());
+            continue;
         }
         let repeats = base_repeats(profile.resource_type, target.key);
         let node = match (repeats, value) {
@@ -575,8 +681,7 @@ pub fn lower_with(
             match given {
                 Node::Object(kvs) => {
                     for (k, v) in kvs {
-                        let target = instance.member_or_insert(&k, Node::Null);
-                        *target = v;
+                        put(instance, &k, v, key, &mut issues);
                     }
                 }
                 _ => issues.push(Severity::Error, IssueType::Value, key, alloc::format!("'{key}' expects an object")),
@@ -594,13 +699,17 @@ pub fn lower_with(
                 let arr = holder.member_or_insert(leaf_name, Node::Array(Vec::new()));
                 match arr {
                     Node::Array(existing) => existing.extend(items),
-                    other => *other = Node::Array(items),
+                    _ => issues.push(
+                        Severity::Error,
+                        IssueType::Structure,
+                        key,
+                        alloc::format!(
+                            "'{key}' adds to '{leaf_name}', which was given as something other than an array"
+                        ),
+                    ),
                 }
             }
-            (_, node) => {
-                let target = holder.member_or_insert(leaf_name, Node::Null);
-                *target = node;
-            }
+            (_, node) => put(holder, leaf_name, node, key, &mut issues),
         }
     }
 
@@ -663,6 +772,9 @@ pub fn lower_with(
         if in_whole_extension(concept) {
             continue;
         }
+        if obstruction(&root, concept, profile.resource_type, &instances).is_some() {
+            continue;
+        }
         for (coding, system, code) in fixed_codings(profile, concept) {
             let holder = place(&mut root, concept, profile.resource_type, &mut instances);
             let Some(Node::Array(items)) = holder.member_mut("coding") else { continue };
@@ -691,6 +803,20 @@ pub fn lower_with(
             continue;
         }
         let (parent, leaf) = path.rsplit_once('.').unwrap_or(("", path));
+        if let Some(at) =
+            (!parent.is_empty()).then(|| obstruction(&root, parent, profile.resource_type, &instances)).flatten()
+        {
+            if !refused.iter().any(|r| r == at) {
+                issues.push(
+                    Severity::Error,
+                    IssueType::Structure,
+                    path,
+                    alloc::format!("'{path}' is fixed by the profile, but '{at}' was given with no room for it"),
+                );
+                refused.push(at.into());
+            }
+            continue;
+        }
         let holder =
             if parent.is_empty() { &mut root } else { place(&mut root, parent, profile.resource_type, &mut instances) };
         let leaf_name = unlabelled(leaf);
@@ -727,6 +853,9 @@ pub fn lower_with(
     for (path, value) in l.fixed {
         let Some((parent, "code")) = path.rsplit_once('.') else { continue };
         if !active(path) || !leaf_type(profile.resource_type, parent).is_some_and(is_quantity) {
+            continue;
+        }
+        if obstruction(&root, parent, profile.resource_type, &instances).is_some() {
             continue;
         }
         let holder = place(&mut root, parent, profile.resource_type, &mut instances);

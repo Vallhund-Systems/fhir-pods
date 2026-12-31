@@ -93,7 +93,7 @@ pub static RULES: &[(&str, &str, &str)] = &[
     ("questionnaire.definition", "fatal for an item with no type (nothing below it can be checked); error for the enableWhen and option-list defects; information where no option list is given at all", "a defect in the Questionnaire the response is held to, not in the response: an item with no `type`, an `enableWhen` that targets itself, an unknown or inner linkId, an option list with no option of the answer's kind, or no option list to validate against"),
     ("questionnaire.value-set", "warning", "a value set the Questionnaire names could not be found"),
     // --- lowering inputs ---
-    ("lower.input", "error", "a lowering input that is unknown, of the wrong shape, or fixed by the profile"),
+    ("lower.input", "error", "a lowering input that is unknown, of the wrong shape, in conflict with another input, or fixed by the profile"),
     // --- what was not checked ---
     ("not-supported.fhirpath", "information for a profile invariant, warning for a datatype one", "an invariant outside the supported FHIRPath core was not evaluated"),
     ("not-supported.regex", "warning", "a regex outside the supported core was not evaluated"),
@@ -362,7 +362,13 @@ pub fn rule_id(code: IssueType, message: &str) -> &'static str {
         return "questionnaire.definition";
     }
     if starts("'")
-        && (has("expects") || has("is not an input of") || has("takes one object") || has("must be an object"))
+        && (has("expects")
+            || has("is not an input of")
+            || has("takes one object")
+            || has("must be an object")
+            || has("a second, different value")
+            || has("no room for it")
+            || has("other than an array"))
         || (has("is fixed to") && has("by the profile"))
     {
         return "lower.input";

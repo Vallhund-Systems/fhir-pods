@@ -50,6 +50,13 @@ A host-supplied extension in the top-level array satisfies its required
 URL slice without lowering appending a second, empty extension. The host
 episode lane checks a required coded extension on all thirteen types.
 
+Lower merges a whole element with inputs inside it (`code` and
+`code.text`) in either key order. Before, the one written last replaced
+the other. Two inputs that give one element different values are now a
+`lower.input` error, and so is an input inside a primitive that has a
+value, such as `birthDate.extension:birthTime.url` beside `birthDate`,
+which could panic. The primitive's extensions go in `_birthDate`.
+
 US Core Patient advertises six demographic Extension slots. Lift separates
 the six from other extensions and keeps repeated tribal affiliations and
 gender identities. Lower supplies each slice URL and accepts existing

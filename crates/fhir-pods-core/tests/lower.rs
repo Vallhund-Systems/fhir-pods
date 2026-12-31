@@ -256,3 +256,114 @@ fn an_extension_profile_is_not_a_resource_to_lower() {
     assert!(fhir_pods_core::resource_profile("http://hl7.org/fhir/StructureDefinition/patient-birthPlace").is_none());
     assert!(fhir_pods_core::resource_profile(HR).is_some());
 }
+
+const VITALS: &str = "http://hl7.org/fhir/StructureDefinition/vitalspanel";
+
+/// Two inputs, as given and the other way round.
+fn both_orders(url: &str, a: (&str, &str), b: (&str, &str)) -> [fhir_pods_core::lower::Lowered; 2] {
+    [(a, b), (b, a)].map(|(x, y)| lower(url, &format!(r#"{{"{}":{},"{}":{}}}"#, x.0, x.1, y.0, y.1)))
+}
+
+fn input_issues(l: &fhir_pods_core::lower::Lowered) -> usize {
+    l.validation.report.issues.iter().filter(|i| i.id == "lower.input").count()
+}
+
+#[test]
+fn a_whole_element_and_its_parts_merge_in_either_order() {
+    let code = r#"{"coding":[{"system":"http://loinc.org","code":"85353-1"}]}"#;
+    for l in both_orders(VITALS, ("code.text", r#""Supine vitals""#), ("code", code)) {
+        assert_eq!(input_issues(&l), 0, "{}", wire::report(&l.validation));
+        assert!(l.resource.contains(r#""text":"Supine vitals""#) && l.resource.contains("85353-1"), "{}", l.resource);
+    }
+    for l in both_orders(HR, ("valueQuantity.unit", r#""beats/minute""#), ("valueQuantity", r#"{"value":72}"#)) {
+        assert_eq!(input_issues(&l), 0, "{}", wire::report(&l.validation));
+        assert!(l.resource.contains(r#""value":72,"unit":"beats/minute""#), "{}", l.resource);
+    }
+}
+
+#[test]
+fn a_part_that_contradicts_the_whole_is_reported_not_overwritten() {
+    for l in both_orders(HR, ("valueQuantity.unit", r#""bpm""#), ("valueQuantity", r#"{"value":72,"unit":"/min"}"#)) {
+        assert_eq!(input_issues(&l), 1, "{}", wire::report(&l.validation));
+        assert!(!l.validation.is_valid());
+        assert!(l.resource.contains(r#""unit":"/min""#), "the whole stays: {}", l.resource);
+    }
+    // the same value twice is no contradiction
+    for l in both_orders(HR, ("valueQuantity.unit", r#""/min""#), ("valueQuantity", r#"{"value":72,"unit":"/min"}"#)) {
+        assert_eq!(input_issues(&l), 0, "{}", wire::report(&l.validation));
+    }
+}
+
+#[test]
+fn a_part_of_a_primitive_is_an_input_issue_and_keeps_the_value() {
+    for l in both_orders(PT, ("birthDate.extension:birthTime.url", r#""x""#), ("birthDate", r#""2024-01-02""#)) {
+        assert_eq!(input_issues(&l), 1, "{}", wire::report(&l.validation));
+        assert!(l.resource.contains(r#""birthDate":"2024-01-02""#), "{}", l.resource);
+    }
+}
+
+/// Every compiled profile, every slot with an input that contains it, in both
+/// orders: never a panic, the same outcome either way, and no string the host
+/// gave missing from the resource without an issue.
+#[test]
+fn no_pair_of_nested_inputs_is_order_dependent_or_lost() {
+    fn sample(ty: &str, mark: &str) -> String {
+        match ty {
+            "boolean" => "true".into(),
+            "integer" | "positiveInt" | "unsignedInt" | "decimal" => "7".into(),
+            "date" => r#""2024-01-02""#.into(),
+            "dateTime" | "instant" => r#""2024-01-02T03:04:05Z""#.into(),
+            "time" => r#""03:04:05""#.into(),
+            "string" | "code" | "id" | "markdown" | "uri" | "url" | "canonical" | "oid" | "uuid" | "base64Binary" => {
+                format!(r#""{mark}""#)
+            }
+            _ => format!(r#"{{"id":"{mark}"}}"#),
+        }
+    }
+    let mut pairs = 0;
+    for profile in fhir_pods_core::generated::REGISTRY.iter().filter(|p| p.resource_type != "Extension") {
+        let mut keys: Vec<(String, &str)> = Vec::new();
+        for s in profile.lowering.slots {
+            if s.ty != "choice" {
+                keys.push((s.path.into(), s.ty));
+                continue;
+            }
+            let base = s.path.rsplit_once('.').map(|(p, _)| format!("{p}.")).unwrap_or_default();
+            keys.extend(s.choices.iter().map(|c| (format!("{base}{c}"), "Element")));
+        }
+        let companions: Vec<_> = profile
+            .lowering
+            .fixed
+            .iter()
+            .map(|(p, _)| (p.to_string(), "string"))
+            .chain(profile.lowering.fixed.iter().filter_map(|(p, _)| {
+                let concept = p.strip_suffix(".code")?.rsplit_once('.')?.0;
+                Some((format!("{concept}.text"), "string"))
+            }))
+            .collect();
+        keys.extend(companions);
+        for (part, part_ty) in &keys {
+            for (whole, whole_ty) in &keys {
+                if !part.strip_prefix(whole.as_str()).is_some_and(|rest| rest.starts_with('.')) {
+                    continue;
+                }
+                pairs += 1;
+                let (a, b) = (sample(part_ty, "part-mark"), sample(whole_ty, "whole-mark"));
+                let [first, second] = both_orders(profile.url, (part, &a), (whole, &b));
+                let at = format!("{} {part} + {whole}", profile.url);
+                assert_eq!(input_issues(&first), input_issues(&second), "{at}");
+                for l in [&first, &second] {
+                    let given = [("part-mark", &a), ("whole-mark", &b)];
+                    for (mark, _) in given.iter().filter(|(mark, v)| v.contains(mark)) {
+                        assert!(
+                            l.resource.contains(mark) || input_issues(l) > 0,
+                            "{at}: {mark} lost in {}",
+                            l.resource
+                        );
+                    }
+                }
+            }
+        }
+    }
+    assert!(pairs > 500, "only {pairs} pairs");
+}
